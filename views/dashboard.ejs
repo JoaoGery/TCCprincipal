@@ -68,7 +68,7 @@
         </div>
         <div class="action-card">
           <h3>Ordens de serviço</h3>
-          <p>Abrir OS, acompanhar reparos e registrar a conclusão.</p>
+          <p>Abrir OS, acompanhar reparos e registrar a conclusão e a retirada.</p>
           <div class="d-flex gap-2"><a class="btn btn-primary" href="/manutencoes">Ver OS</a><a
               class="btn btn-outline-primary" href="/manutencoes/novo">Nova OS</a></div>
         </div>
@@ -132,7 +132,7 @@
                         ['status-analysis', 'Aguardando aprovação' ], orcamento_aprovado:
                         ['status-done', 'Orçamento aprovado' ], orcamento_recusado:
                         ['status-rejected', 'Orçamento recusado' ], em_reparo: ['status-repair', 'Em reparo' ],
-                        concluido: ['status-done', 'Concluído' ] }; %>
+                        concluido: ['status-done', 'Concluído' ], entregue: ['status-done', 'Entregue' ] }; %>
                         <% const statusInfo=statusMap[manutencao.status] || ['bg-secondary text-white', 'Sem status' ];
                           %>
                           <tr>

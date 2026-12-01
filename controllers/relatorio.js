@@ -7,7 +7,8 @@ const STATUS_LABELS = {
   orcamento_aprovado: 'Orçamento aprovado',
   orcamento_recusado: 'Orçamento recusado',
   em_reparo: 'Em reparo',
-  concluido: 'Concluído'
+  concluido: 'Concluído',
+  entregue: 'Entregue'
 };
 
 const validStatuses = Object.keys(STATUS_LABELS);
@@ -46,7 +47,7 @@ export const list = async (req, res) => {
 
     const totalOrdens = ordens.length;
     const valorTotal = ordens.reduce((sum, ordem) => sum + Number(ordem.valorTotal || 0), 0);
-    const ordensConcluidas = ordens.filter(ordem => ordem.status === 'concluido');
+    const ordensConcluidas = ordens.filter(ordem => ['concluido', 'entregue'].includes(ordem.status));
     const faturamentoConcluido = ordensConcluidas
       .reduce((sum, ordem) => sum + Number(ordem.valorTotal || 0), 0);
 
@@ -84,7 +85,7 @@ export const exportCsv = async (req, res) => {
     };
 
     const linhas = [
-      ['OS', 'Entrada', 'Cliente', 'Equipamento', 'Tipo de serviço', 'Status', 'Valor', 'Saída'],
+      ['OS', 'Entrada', 'Cliente', 'Equipamento', 'Tipo de serviço', 'Status', 'Valor', 'Conclusão', 'Saída'],
       ...ordens.map(ordem => [
         ordem.numeroOrdem || '',
         ordem.dataEntrada ? new Date(ordem.dataEntrada).toLocaleDateString('pt-BR') : '',
@@ -93,7 +94,12 @@ export const exportCsv = async (req, res) => {
         SERVICE_TYPE_LABELS[ordem.tipoServico] || '',
         STATUS_LABELS[ordem.status] || ordem.status || '',
         Number(ordem.valorTotal || 0).toFixed(2).replace('.', ','),
-        ordem.dataSaida ? new Date(ordem.dataSaida).toLocaleDateString('pt-BR') : ''
+        (ordem.dataConclusao || (ordem.status === 'concluido' ? ordem.dataSaida : null))
+          ? new Date(ordem.dataConclusao || ordem.dataSaida).toLocaleDateString('pt-BR')
+          : '',
+        ordem.status === 'entregue' && ordem.dataSaida
+          ? new Date(ordem.dataSaida).toLocaleDateString('pt-BR')
+          : ''
       ])
     ];
 

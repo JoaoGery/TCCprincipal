@@ -10,6 +10,7 @@ router.get('/novo', manutencaoController.formCreate);
 router.post('/:id/orcamento/link', manutencaoController.generateApprovalLink);
 router.get('/:id', manutencaoController.view);
 router.post('/', manutencaoController.create);
+router.post('/:id/retirada', manutencaoController.registerPickup);
 router.get('/:id/editar', manutencaoController.formEdit);
 router.post('/:id/atualizar', manutencaoController.update);
 router.post('/:id/deletar', manutencaoController.remove);

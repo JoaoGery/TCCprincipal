@@ -40,7 +40,7 @@
 
   <section class="metric-grid mb-4">
     <div class="metric-card"><div class="metric-value"><%= totalOrdens %></div><div class="metric-label">Ordens no período</div></div>
-    <div class="metric-card"><div class="metric-value"><%= ordens.filter(ordem => ordem.status === 'concluido').length %></div><div class="metric-label">Ordens concluídas</div></div>
+    <div class="metric-card"><div class="metric-value"><%= ordens.filter(ordem => ['concluido', 'entregue'].includes(ordem.status)).length %></div><div class="metric-label">Ordens concluídas</div></div>
     <div class="metric-card"><div class="metric-value text-success">R$ <%= Number(faturamentoConcluido).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) %></div><div class="metric-label">Faturamento concluído</div></div>
     <div class="metric-card"><div class="metric-value">R$ <%= Number(valorTotal).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) %></div><div class="metric-label">Valor total das ordens</div></div>
   </section>

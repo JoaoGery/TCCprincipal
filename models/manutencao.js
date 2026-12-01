@@ -20,10 +20,11 @@ const ManutencaoSchema = new mongoose.Schema({
   tipoServico: { type: String, enum: Object.keys(SERVICE_TYPE_LABELS) },
   diagnosticoTecnico: { type: String, trim: true },
   dataEntrada: { type: Date, default: Date.now },
+  dataConclusao: { type: Date },
   dataSaida: { type: Date },
   status: { 
     type: String, 
-    enum: ['em_analise', 'aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado', 'em_reparo', 'concluido'],
+    enum: ['em_analise', 'aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado', 'em_reparo', 'concluido', 'entregue'],
     default: 'em_analise' 
   },
   itensOrcamento: [{

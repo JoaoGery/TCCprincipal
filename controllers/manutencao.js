@@ -6,7 +6,7 @@ import { isValidObjectId, parsePositiveNumber, sanitizeText } from '../utils/val
 import { setFlash } from '../utils/flash.js';
 import { createHash, randomBytes } from 'crypto';
 
-const VALID_STATUSES = ['em_analise', 'aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado', 'em_reparo', 'concluido'];
+const VALID_STATUSES = ['em_analise', 'aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado', 'em_reparo', 'concluido', 'entregue'];
 const VALID_SERVICE_TYPES = Object.keys(SERVICE_TYPE_LABELS);
 const STATUS_TRANSITIONS = {
   em_analise: ['em_analise'],
@@ -22,7 +22,8 @@ const STATUS_LABELS = {
   orcamento_aprovado: 'Orçamento aprovado',
   orcamento_recusado: 'Orçamento recusado',
   em_reparo: 'Em reparo',
-  concluido: 'Concluído'
+  concluido: 'Concluído',
+  entregue: 'Entregue'
 };
 
 const maintenanceHistory = (tipo, descricao, req) => ({
@@ -384,7 +385,7 @@ export const generateApprovalLink = async (req, res) => {
     const baseUrl = getPublicBaseUrl(req);
     const manutencao = await Manutencao.findById(req.params.id).populate('cliente').lean();
     if (!manutencao) return res.status(404).send('Ordem de serviço não encontrada.');
-    if (['em_reparo', 'concluido'].includes(manutencao.status)) {
+    if (['em_reparo', 'concluido', 'entregue'].includes(manutencao.status)) {
       setFlash(req, 'error', 'O orçamento não pode ser reenviado depois que o reparo começou.');
       return res.redirect(`/manutencoes/${manutencao._id}`);
     }
@@ -646,8 +647,8 @@ export const formEdit = async (req, res) => {
   try {
     const manutencao = await Manutencao.findById(req.params.id).lean();
     if (!manutencao) return res.status(404).send('Manutenção não encontrada');
-    if (manutencao.status === 'concluido') {
-      setFlash(req, 'warning', 'Uma OS concluída não pode ser editada.');
+    if (['concluido', 'entregue'].includes(manutencao.status)) {
+      setFlash(req, 'warning', 'Uma OS concluída ou entregue não pode ser editada.');
       return res.redirect(`/manutencoes/${req.params.id}`);
     }
 
@@ -677,8 +678,8 @@ export const update = async (req, res) => {
     const manutencaoAtual = await Manutencao.findById(req.params.id).lean();
     if (!manutencaoAtual) return res.status(404).send('Manutenção não encontrada');
     currentStatus = manutencaoAtual.status;
-    if (manutencaoAtual.status === 'concluido') {
-      setFlash(req, 'warning', 'Uma OS concluída não pode ser alterada.');
+    if (['concluido', 'entregue'].includes(manutencaoAtual.status)) {
+      setFlash(req, 'warning', 'Uma OS concluída ou entregue não pode ser alterada.');
       return res.redirect(`/manutencoes/${req.params.id}`);
     }
 
@@ -721,9 +722,7 @@ export const update = async (req, res) => {
     const unset = {};
 
     if (status === 'concluido' && manutencaoAtual.status !== 'concluido') {
-      update.dataSaida = new Date();
-    } else {
-      unset.dataSaida = '';
+      update.dataConclusao = new Date();
     }
     if (!update.tipoServico) unset.tipoServico = '';
 
@@ -734,7 +733,7 @@ export const update = async (req, res) => {
       return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'O cliente selecionado não existe mais.', manutencaoAtual.status);
     }
 
-    const isRepairStarted = manutencaoAtual.status === 'em_reparo' || manutencaoAtual.status === 'concluido';
+    const isRepairStarted = ['em_reparo', 'concluido', 'entregue'].includes(manutencaoAtual.status);
     if (status === 'em_reparo' && manutencaoAtual.status !== 'em_reparo' && manutencaoAtual.status !== 'orcamento_aprovado') {
       return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'O cliente precisa aprovar o orçamento antes de iniciar o reparo.', manutencaoAtual.status);
     }
@@ -762,7 +761,7 @@ export const update = async (req, res) => {
 
     const previousUsage = getStoredComponentUsage(manutencaoAtual);
     const nextUsage = itensOrcamento.map(item => ({ componente: String(item.componente), quantidade: item.quantidade }));
-    const shouldDeductStock = update.status === 'em_reparo' || update.status === 'concluido';
+    const shouldDeductStock = ['em_reparo', 'concluido', 'entregue'].includes(update.status);
     const legacyStockWasDeducted = manutencaoAtual.estoqueBaixado === undefined;
     const stockWasDeducted = manutencaoAtual.estoqueBaixado === true || legacyStockWasDeducted;
     const stockDiff = shouldDeductStock && stockWasDeducted
@@ -815,6 +814,43 @@ export const update = async (req, res) => {
       );
     }
     res.status(500).send('Erro ao atualizar manutenção');
+  }
+};
+
+export const registerPickup = async (req, res) => {
+  try {
+    const manutencao = await Manutencao.findById(req.params.id).lean();
+    if (!manutencao) return res.status(404).send('Ordem de serviço não encontrada.');
+    if (manutencao.status !== 'concluido') {
+      setFlash(req, 'warning', 'Só é possível registrar a retirada de uma OS concluída.');
+      return res.redirect(`/manutencoes/${req.params.id}`);
+    }
+
+    const fields = {
+      status: 'entregue',
+      dataSaida: new Date()
+    };
+    const dataConclusao = manutencao.dataConclusao || manutencao.dataSaida;
+    if (dataConclusao) fields.dataConclusao = dataConclusao;
+
+    const updated = await Manutencao.findOneAndUpdate(
+      { _id: req.params.id, status: 'concluido' },
+      {
+        $set: fields,
+        $push: { historico: maintenanceHistory('Retirada', 'Equipamento entregue ao cliente.', req) }
+      },
+      { new: true, runValidators: true }
+    );
+    if (!updated) {
+      setFlash(req, 'warning', 'A OS já foi alterada. Atualize a página e confira o status.');
+      return res.redirect(`/manutencoes/${req.params.id}`);
+    }
+
+    setFlash(req, 'success', 'Retirada do equipamento registrada.');
+    return res.redirect(`/manutencoes/${req.params.id}`);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).send('Não foi possível registrar a retirada do equipamento.');
   }
 };
 

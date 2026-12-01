@@ -34,6 +34,7 @@
                 recusado</option>
               <option value="em_reparo" <%=status==='em_reparo' ? 'selected' : '' %>>Em reparo</option>
               <option value="concluido" <%=status==='concluido' ? 'selected' : '' %>>Concluído</option>
+              <option value="entregue" <%=status==='entregue' ? 'selected' : '' %>>Entregue</option>
             </select>
           </div>
           <div class="col-md-2 d-flex gap-2">
@@ -69,7 +70,7 @@
                       ['status-analysis', 'Aguardando aprovação' ], orcamento_aprovado:
                       ['status-done', 'Orçamento aprovado' ], orcamento_recusado:
                       ['status-rejected', 'Orçamento recusado' ], em_reparo: ['status-repair', 'Em reparo' ], concluido:
-                      ['status-done', 'Concluído' ] }; %>
+                      ['status-done', 'Concluído' ], entregue: ['status-done', 'Entregue' ] }; %>
                       <% const statusInfo=statusMap[manutencao.status] || ['bg-secondary text-white', 'Sem status' ]; %>
                         <tr>
                           <td><strong>
@@ -93,7 +94,7 @@
                           </td>
                           <td class="text-end">
                             <a href="/manutencoes/<%= manutencao._id %>" class="btn btn-sm btn-outline-primary">Ver</a>
-                            <% if (manutencao.status !== 'concluido') { %>
+                            <% if (!['concluido', 'entregue'].includes(manutencao.status)) { %>
                               <a href="/manutencoes/<%= manutencao._id %>/editar"
                                 class="btn btn-sm btn-outline-secondary">Editar</a>
                             <% } %>

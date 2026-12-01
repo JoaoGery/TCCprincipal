@@ -27,10 +27,10 @@
               Manutencao.countDocuments({ status: 'em_analise' }),
               Manutencao.countDocuments({ status: 'aguardando_aprovacao' }),
               Manutencao.countDocuments({ status: 'em_reparo' }),
-              Manutencao.countDocuments({ status: 'concluido' }),
+              Manutencao.countDocuments({ status: { $in: ['concluido', 'entregue'] } }),
               Componente.countDocuments(),
               Manutencao.aggregate([
-                { $match: { status: 'concluido' } },
+                { $match: { status: { $in: ['concluido', 'entregue'] } } },
                 { $group: { _id: null, total: { $sum: '$valorTotal' } } }
               ]),
               Componente.find({ quantidadeDisponivel: { $lte: 5 } }).sort({ quantidadeDisponivel: 1, nome: 1 }).limit(5).lean(),

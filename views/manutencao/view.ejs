@@ -5,8 +5,10 @@
       <% const statusMap={ em_analise: ['status-analysis', 'Em análise' ], aguardando_aprovacao:
         ['status-analysis', 'Aguardando aprovação' ], orcamento_aprovado: ['status-done', 'Orçamento aprovado' ],
         orcamento_recusado: ['status-rejected', 'Orçamento recusado' ], em_reparo: ['status-repair', 'Em reparo' ],
-        concluido: ['status-done', 'Concluído' ] }; %>
+        concluido: ['status-done', 'Concluído' ], entregue: ['status-done', 'Entregue' ] }; %>
         <% const statusInfo=statusMap[manutencao.status] || ['bg-secondary text-white', 'Sem status' ]; %>
+          <% const dataConclusaoExibida=manutencao.dataConclusao || (manutencao.status === 'concluido' ? manutencao.dataSaida : null); %>
+          <% const dataSaidaExibida=manutencao.status === 'entregue' ? manutencao.dataSaida : null; %>
           <% const componentesExibidos=(manutencao.itensOrcamento && manutencao.itensOrcamento.length) ?
             manutencao.itensOrcamento : ((manutencao.componentesUsados && manutencao.componentesUsados.length) ?
             manutencao.componentesUsados : (manutencao.componentes || []).map(function(componente) { return {
@@ -32,7 +34,13 @@
                   empresa</button>
                 <button type="button" class="btn btn-outline-secondary" data-print-os="customer">Imprimir cópia do
                   cliente</button>
-                <% if (manutencao.status !== 'concluido') { %>
+                <% if (manutencao.status === 'concluido') { %>
+                  <form action="/manutencoes/<%= manutencao._id %>/retirada" method="POST" class="m-0"
+                    onsubmit="return confirm('Confirma que o equipamento foi entregue ao cliente?')">
+                    <button type="submit" class="btn btn-success">Registrar retirada</button>
+                  </form>
+                <% } %>
+                <% if (!['concluido', 'entregue'].includes(manutencao.status)) { %>
                   <a href="/manutencoes/<%= manutencao._id %>/editar" class="btn btn-primary">Editar</a>
                 <% } %>
               </div>
@@ -62,9 +70,15 @@
                       </div>
                     </div>
                     <div class="col-md-6">
+                      <div class="info-label">Conclusão</div>
+                      <div class="info-value">
+                        <%= dataConclusaoExibida ? new Date(dataConclusaoExibida).toLocaleDateString('pt-BR') : '-' %>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
                       <div class="info-label">Saída</div>
                       <div class="info-value">
-                        <%= manutencao.dataSaida ? new Date(manutencao.dataSaida).toLocaleDateString('pt-BR') : '-' %>
+                        <%= dataSaidaExibida ? new Date(dataSaidaExibida).toLocaleDateString('pt-BR') : '-' %>
                       </div>
                     </div>
                   </div>
@@ -159,14 +173,14 @@
                       <% } else if (manutencao.status==='orcamento_recusado' ) { %>
                         <p class="text-secondary">O cliente recusou este orçamento<%= manutencao.recusadoEm ? ' em ' +
                             new Date(manutencao.recusadoEm).toLocaleString('pt-BR') : '' %>.</p>
-                        <% } else if (['em_reparo', 'concluido' ].includes(manutencao.status)) { %>
+                        <% } else if (['em_reparo', 'concluido', 'entregue' ].includes(manutencao.status)) { %>
                           <p class="text-secondary">O reparo já foi iniciado; o orçamento não pode ser reenviado.</p>
                           <% } else { %>
                             <p class="text-secondary">Gere um link para o cliente consultar os valores e registrar sua
                               decisão.</p>
                             <% } %>
 
-                              <% if (!['em_reparo', 'concluido' ].includes(manutencao.status)) { %>
+                              <% if (!['em_reparo', 'concluido', 'entregue' ].includes(manutencao.status)) { %>
                                 <form method="post" action="/manutencoes/<%= manutencao._id %>/orcamento/link">
                                   <button type="submit" class="btn btn-primary">
                                     <%= approvalUrl ? 'Gerar novo link' : 'Gerar link de aprovação' %>
@@ -344,8 +358,11 @@
       <div><span>Entrada</span><strong>
           <%= manutencao.dataEntrada ? new Date(manutencao.dataEntrada).toLocaleDateString('pt-BR') : '-' %>
         </strong></div>
+      <div><span>Conclusão</span><strong>
+          <%= dataConclusaoExibida ? new Date(dataConclusaoExibida).toLocaleDateString('pt-BR') : '-' %>
+        </strong></div>
       <div><span>Saída</span><strong>
-          <%= manutencao.dataSaida ? new Date(manutencao.dataSaida).toLocaleDateString('pt-BR') : '-' %>
+          <%= dataSaidaExibida ? new Date(dataSaidaExibida).toLocaleDateString('pt-BR') : '-' %>
         </strong></div>
     </div>
 
@@ -449,8 +466,11 @@
       <div><span>Entrada</span><strong>
           <%= manutencao.dataEntrada ? new Date(manutencao.dataEntrada).toLocaleDateString('pt-BR') : '-' %>
         </strong></div>
+      <div><span>Conclusão</span><strong>
+          <%= dataConclusaoExibida ? new Date(dataConclusaoExibida).toLocaleDateString('pt-BR') : '-' %>
+        </strong></div>
       <div><span>Saída</span><strong>
-          <%= manutencao.dataSaida ? new Date(manutencao.dataSaida).toLocaleDateString('pt-BR') : '-' %>
+          <%= dataSaidaExibida ? new Date(dataSaidaExibida).toLocaleDateString('pt-BR') : '-' %>
         </strong></div>
     </div>
 
