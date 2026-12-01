@@ -1420,8 +1420,13 @@ html[data-contrast="high"] body :focus-visible {
   }
 
   .print-grid-bottom {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     margin-top: 12px;
+  }
+
+  .print-grid-costs {
+    grid-template-columns: repeat(3, 1fr);
+    margin: 12px 0;
   }
 
   .print-section {

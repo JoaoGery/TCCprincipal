@@ -11,6 +11,9 @@
             manutencao.itensOrcamento : ((manutencao.componentesUsados && manutencao.componentesUsados.length) ?
             manutencao.componentesUsados : (manutencao.componentes || []).map(function(componente) { return {
             componente: componente, quantidade: 1 }; })); %>
+            <% const valorTotalPecas=componentesExibidos.reduce(function(total, uso) { const componente=uso.componente ||
+              {}; const valorUnitario=Number(uso.valorUnitario ?? componente.precoUnitario ?? 0); return total +
+              Number(uso.quantidade || 1) * valorUnitario; }, 0); %>
 
             <div class="d-flex flex-column flex-md-row justify-content-between gap-3 page-heading">
               <div>
@@ -308,6 +311,15 @@
           <% } %>
     </section>
 
+    <div class="print-grid print-grid-costs">
+      <div><span>Total das peças</span><strong>R$ <%= valorTotalPecas.toLocaleString('pt-BR', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong></div>
+      <div><span>Mão de obra</span><strong>R$ <%= Number(manutencao.valorMaoDeObra || 0).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong></div>
+      <div><span>Valor total</span><strong>R$ <%= Number(manutencao.valorTotal || 0).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong></div>
+    </div>
+
     <div class="print-grid print-grid-bottom">
       <div><span>Entrada</span><strong>
           <%= manutencao.dataEntrada ? new Date(manutencao.dataEntrada).toLocaleDateString('pt-BR') : '-' %>
@@ -315,8 +327,6 @@
       <div><span>Saída</span><strong>
           <%= manutencao.dataSaida ? new Date(manutencao.dataSaida).toLocaleDateString('pt-BR') : '-' %>
         </strong></div>
-      <div><span>Valor total</span><strong>R$ <%= Number(manutencao.valorTotal || 0).toLocaleString('pt-BR', {
-            minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong></div>
     </div>
 
     <div class="print-signatures">
@@ -401,6 +411,15 @@
           <% } %>
     </section>
 
+    <div class="print-grid print-grid-costs">
+      <div><span>Total das peças</span><strong>R$ <%= valorTotalPecas.toLocaleString('pt-BR', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong></div>
+      <div><span>Mão de obra</span><strong>R$ <%= Number(manutencao.valorMaoDeObra || 0).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong></div>
+      <div><span>Valor total</span><strong>R$ <%= Number(manutencao.valorTotal || 0).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong></div>
+    </div>
+
     <div class="print-grid print-grid-bottom">
       <div><span>Entrada</span><strong>
           <%= manutencao.dataEntrada ? new Date(manutencao.dataEntrada).toLocaleDateString('pt-BR') : '-' %>
@@ -408,8 +427,6 @@
       <div><span>Saída</span><strong>
           <%= manutencao.dataSaida ? new Date(manutencao.dataSaida).toLocaleDateString('pt-BR') : '-' %>
         </strong></div>
-      <div><span>Valor total</span><strong>R$ <%= Number(manutencao.valorTotal || 0).toLocaleString('pt-BR', {
-            minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></strong></div>
     </div>
 
     <div class="print-signatures">
