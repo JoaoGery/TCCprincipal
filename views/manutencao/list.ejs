@@ -93,12 +93,14 @@
                           </td>
                           <td class="text-end">
                             <a href="/manutencoes/<%= manutencao._id %>" class="btn btn-sm btn-outline-primary">Ver</a>
-                            <a href="/manutencoes/<%= manutencao._id %>/editar"
-                              class="btn btn-sm btn-outline-secondary">Editar</a>
-                            <form action="/manutencoes/<%= manutencao._id %>/deletar" method="POST" class="d-inline"
-                              onsubmit="return confirm('Deseja realmente excluir esta manutenção?')">
-                              <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
-                            </form>
+                            <% if (manutencao.status !== 'concluido') { %>
+                              <a href="/manutencoes/<%= manutencao._id %>/editar"
+                                class="btn btn-sm btn-outline-secondary">Editar</a>
+                              <form action="/manutencoes/<%= manutencao._id %>/deletar" method="POST" class="d-inline"
+                                onsubmit="return confirm('Deseja realmente excluir esta manutenção?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                              </form>
+                            <% } %>
                           </td>
                         </tr>
                         <% }) %>

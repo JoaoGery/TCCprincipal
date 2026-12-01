@@ -551,13 +551,17 @@ export const create = async (req, res) => {
 
 export const formEdit = async (req, res) => {
   try {
-    const [manutencao, clientes, componentes] = await Promise.all([
-      Manutencao.findById(req.params.id).lean(),
+    const manutencao = await Manutencao.findById(req.params.id).lean();
+    if (!manutencao) return res.status(404).send('Manutenção não encontrada');
+    if (manutencao.status === 'concluido') {
+      setFlash(req, 'warning', 'Uma OS concluída não pode ser editada.');
+      return res.redirect(`/manutencoes/${req.params.id}`);
+    }
+
+    const [clientes, componentes] = await Promise.all([
       Cliente.find().sort({ nome: 1 }).lean(),
       Componente.find().sort({ nome: 1 }).lean()
     ]);
-    
-    if (!manutencao) return res.status(404).send('Manutenção não encontrada');
     res.render('manutencao/form', { manutencao, clientes, componentes, error: null });
   } catch (err) {
     console.error(err);
@@ -567,15 +571,19 @@ export const formEdit = async (req, res) => {
 
 export const update = async (req, res) => {
   try {
+    const manutencaoAtual = await Manutencao.findById(req.params.id).lean();
+    if (!manutencaoAtual) return res.status(404).send('Manutenção não encontrada');
+    if (manutencaoAtual.status === 'concluido') {
+      setFlash(req, 'warning', 'Uma OS concluída não pode ser alterada.');
+      return res.redirect(`/manutencoes/${req.params.id}`);
+    }
+
     const cliente = String(req.body.cliente || '');
     const status = sanitizeText(req.body.status);
     const componentes = normalizeComponentIds(req.body.componentes);
     const itensOrcamento = await getQuoteItems(componentes, req.body);
     const valorMaoDeObra = parsePositiveNumber(req.body.valorMaoDeObra);
     const valorTotal = getQuoteTotal(itensOrcamento, valorMaoDeObra);
-    const manutencaoAtual = await Manutencao.findById(req.params.id).lean();
-
-    if (!manutencaoAtual) return res.status(404).send('Manutenção não encontrada');
     
     const update = {
       cliente,
@@ -691,6 +699,11 @@ export const update = async (req, res) => {
 export const remove = async (req, res) => {
   try {
     const manutencao = await Manutencao.findById(req.params.id).lean();
+
+    if (manutencao?.status === 'concluido') {
+      setFlash(req, 'warning', 'Uma OS concluída não pode ser excluída.');
+      return res.redirect(`/manutencoes/${req.params.id}`);
+    }
 
     if (manutencao) {
       if (manutencao.estoqueBaixado === true || manutencao.estoqueBaixado === undefined) {

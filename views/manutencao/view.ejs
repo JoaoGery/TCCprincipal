@@ -29,7 +29,9 @@
                   empresa</button>
                 <button type="button" class="btn btn-outline-secondary" data-print-os="customer">Imprimir cópia do
                   cliente</button>
-                <a href="/manutencoes/<%= manutencao._id %>/editar" class="btn btn-primary">Editar</a>
+                <% if (manutencao.status !== 'concluido') { %>
+                  <a href="/manutencoes/<%= manutencao._id %>/editar" class="btn btn-primary">Editar</a>
+                <% } %>
               </div>
             </div>
 
