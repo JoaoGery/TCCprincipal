@@ -57,6 +57,19 @@
                     required><%= manutencao.descricaoProblema || '' %></textarea>
                 </div>
 
+                <div class="col-md-6">
+                  <label class="form-label" for="tipoServico">Tipo de serviço</label>
+                  <select id="tipoServico" class="form-select" name="tipoServico">
+                    <option value="">Ainda não definido</option>
+                    <% Object.keys(serviceTypeLabels).forEach(function(key) { %>
+                      <option value="<%= key %>" <%= manutencao.tipoServico === key ? 'selected' : '' %>>
+                        <%= serviceTypeLabels[key] %>
+                      </option>
+                    <% }) %>
+                  </select>
+                  <div class="form-text">Pode ser preenchido ou atualizado quando o serviço for identificado.</div>
+                </div>
+
               </div>
             </div>
 

@@ -1,4 +1,4 @@
-import Manutencao from '../models/manutencao.js';
+import Manutencao, { SERVICE_TYPE_LABELS } from '../models/manutencao.js';
 import Componente from '../models/componente.js';
 import Cliente from '../models/cliente.js';
 import Contador from '../models/contador.js';
@@ -7,6 +7,7 @@ import { setFlash } from '../utils/flash.js';
 import { createHash, randomBytes } from 'crypto';
 
 const VALID_STATUSES = ['em_analise', 'aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado', 'em_reparo', 'concluido'];
+const VALID_SERVICE_TYPES = Object.keys(SERVICE_TYPE_LABELS);
 const STATUS_TRANSITIONS = {
   em_analise: ['em_analise'],
   aguardando_aprovacao: ['aguardando_aprovacao'],
@@ -274,6 +275,7 @@ const renderMaintenanceForm = async (res, statusCode, manutencao, error, current
     currentStatus,
     allowedStatuses: getAllowedStatusTransitions(currentStatus),
     statusLabels: STATUS_LABELS,
+    serviceTypeLabels: SERVICE_TYPE_LABELS,
     error
   });
 };
@@ -539,6 +541,7 @@ export const formCreate = async (req, res) => {
       currentStatus: 'em_analise',
       allowedStatuses: getAllowedStatusTransitions('em_analise'),
       statusLabels: STATUS_LABELS,
+      serviceTypeLabels: SERVICE_TYPE_LABELS,
       error: null
     });
   } catch (err) {
@@ -553,23 +556,33 @@ export const create = async (req, res) => {
     const marcaComputador = sanitizeText(req.body.marcaComputador);
     const modeloComputador = sanitizeText(req.body.modeloComputador);
     const descricaoProblema = sanitizeText(req.body.descricaoProblema);
+    const tipoServico = sanitizeText(req.body.tipoServico);
     const componentes = normalizeComponentIds(req.body.componentes);
     const itensOrcamento = await getQuoteItems(componentes, req.body);
     const valorMaoDeObra = parsePositiveNumber(req.body.valorMaoDeObra);
     const valorTotal = getQuoteTotal(itensOrcamento, valorMaoDeObra);
 
+    if (tipoServico && !VALID_SERVICE_TYPES.includes(tipoServico)) {
+      return renderMaintenanceForm(
+        res,
+        400,
+        { cliente: clienteId, marcaComputador, modeloComputador, descricaoProblema, tipoServico, componentes, itensOrcamento, valorMaoDeObra, valorTotal },
+        'Selecione um tipo de serviço válido.'
+      );
+    }
+
     if (!isValidObjectId(clienteId) || !marcaComputador || !modeloComputador || !descricaoProblema || !componentes.every(isValidObjectId)) {
       return renderMaintenanceForm(
         res,
         400,
-        { cliente: clienteId, marcaComputador, modeloComputador, descricaoProblema, componentes, itensOrcamento, valorMaoDeObra, valorTotal },
+        { cliente: clienteId, marcaComputador, modeloComputador, descricaoProblema, tipoServico, componentes, itensOrcamento, valorMaoDeObra, valorTotal },
         'Selecione um cliente e informe os dados do equipamento e do problema.'
       );
     }
 
     const cliente = await Cliente.exists({ _id: clienteId });
     if (!cliente) {
-      return renderMaintenanceForm(res, 400, { cliente: clienteId, marcaComputador, modeloComputador, descricaoProblema, componentes, itensOrcamento, valorMaoDeObra, valorTotal }, 'O cliente selecionado não existe mais.');
+      return renderMaintenanceForm(res, 400, { cliente: clienteId, marcaComputador, modeloComputador, descricaoProblema, tipoServico, componentes, itensOrcamento, valorMaoDeObra, valorTotal }, 'O cliente selecionado não existe mais.');
     }
 
     const numeroOrdem = await nextServiceOrder();
@@ -579,6 +592,7 @@ export const create = async (req, res) => {
       marcaComputador,
       modeloComputador,
       descricaoProblema,
+      tipoServico: tipoServico || undefined,
       componentes,
       itensOrcamento,
       componentesUsados: [],
@@ -610,6 +624,7 @@ export const create = async (req, res) => {
           marcaComputador: req.body.marcaComputador,
           modeloComputador: req.body.modeloComputador,
           descricaoProblema: req.body.descricaoProblema,
+          tipoServico: sanitizeText(req.body.tipoServico),
           componentes: normalizeComponentIds(req.body.componentes),
           itensOrcamento: normalizeComponentUsage(req.body.componentes, req.body).map(item => ({
             componente: item.componente,
@@ -646,6 +661,7 @@ export const formEdit = async (req, res) => {
       currentStatus: manutencao.status,
       allowedStatuses: getAllowedStatusTransitions(manutencao.status),
       statusLabels: STATUS_LABELS,
+      serviceTypeLabels: SERVICE_TYPE_LABELS,
       error: null
     });
   } catch (err) {
@@ -677,6 +693,7 @@ export const update = async (req, res) => {
       marcaComputador: sanitizeText(req.body.marcaComputador),
       modeloComputador: sanitizeText(req.body.modeloComputador),
       descricaoProblema: sanitizeText(req.body.descricaoProblema),
+      tipoServico: sanitizeText(req.body.tipoServico) || undefined,
       diagnosticoTecnico: sanitizeText(req.body.diagnosticoTecnico),
       status,
       componentes,
@@ -696,6 +713,9 @@ export const update = async (req, res) => {
         manutencaoAtual.status
       );
     }
+    if (update.tipoServico && !VALID_SERVICE_TYPES.includes(update.tipoServico)) {
+      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'Selecione um tipo de serviço válido.', manutencaoAtual.status);
+    }
 
     const unset = {};
 
@@ -704,6 +724,7 @@ export const update = async (req, res) => {
     } else {
       unset.dataSaida = '';
     }
+    if (!update.tipoServico) unset.tipoServico = '';
 
     Object.keys(update).forEach(k => update[k] === undefined && delete update[k]);
 

@@ -1,11 +1,23 @@
 import mongoose from 'mongoose';
 
+export const SERVICE_TYPE_LABELS = {
+  diagnostico: 'Diagnóstico',
+  limpeza: 'Limpeza',
+  formatacao: 'Formatação/reinstalação',
+  instalacao_configuracao: 'Instalação/configuração',
+  reparo: 'Reparo',
+  troca_componente: 'Troca de componente',
+  manutencao_preventiva: 'Manutenção preventiva',
+  outro: 'Outro'
+};
+
 const ManutencaoSchema = new mongoose.Schema({
   numeroOrdem: { type: String, unique: true, sparse: true, trim: true },
   cliente: { type: mongoose.Schema.Types.ObjectId, ref: 'Cliente', required: true },
   marcaComputador: { type: String, required: true, trim: true },
   modeloComputador: { type: String, required: true, trim: true },
   descricaoProblema: { type: String, required: true, trim: true },
+  tipoServico: { type: String, enum: Object.keys(SERVICE_TYPE_LABELS) },
   diagnosticoTecnico: { type: String, trim: true },
   dataEntrada: { type: Date, default: Date.now },
   dataSaida: { type: Date },
