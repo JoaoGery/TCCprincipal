@@ -109,6 +109,7 @@ O Render fornece a variável `PORT` para o serviço; não é necessário definir
 
 - Os componentes e quantidades selecionados compõem o orçamento; eles não são baixados do estoque enquanto aguardam aprovação.
 - A OS passa por análise e aprovação do orçamento. O cliente pode aprovar ou recusar por um link individual, válido por sete dias.
+- O status só pode avançar pelas transições previstas: a aprovação depende da decisão do cliente, o reparo depende de aprovação e a conclusão depende do início do reparo. O link de aprovação só é gerado para um orçamento preenchido.
 - O estoque é baixado na quantidade orçada quando uma OS aprovada passa para "Em reparo"; ao excluir uma OS em qualquer status, inclusive concluída, as quantidades baixadas são devolvidas.
 - Configure `PUBLIC_BASE_URL` com a URL pública da aplicação para gerar links de aprovação com o domínio desejado. Se não estiver configurada, a aplicação usa o protocolo e o host da requisição.
 - Clientes e componentes vinculados a ordens de serviço não podem ser excluídos, preservando a rastreabilidade dos atendimentos.

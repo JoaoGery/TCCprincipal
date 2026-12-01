@@ -7,6 +7,14 @@ import { setFlash } from '../utils/flash.js';
 import { createHash, randomBytes } from 'crypto';
 
 const VALID_STATUSES = ['em_analise', 'aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado', 'em_reparo', 'concluido'];
+const STATUS_TRANSITIONS = {
+  em_analise: ['em_analise'],
+  aguardando_aprovacao: ['aguardando_aprovacao'],
+  orcamento_aprovado: ['orcamento_aprovado', 'em_reparo'],
+  orcamento_recusado: ['orcamento_recusado'],
+  em_reparo: ['em_reparo', 'concluido'],
+  concluido: ['concluido']
+};
 const STATUS_LABELS = {
   em_analise: 'Em análise',
   aguardando_aprovacao: 'Aguardando aprovação',
@@ -99,6 +107,8 @@ const getQuoteTotal = (items = [], labor = 0) => items.reduce(
   (total, item) => total + Number(item.quantidade || 0) * Number(item.valorUnitario || 0),
   Number(labor || 0)
 ).toFixed(2) * 1;
+
+const getAllowedStatusTransitions = status => STATUS_TRANSITIONS[status] || [status];
 
 const hasQuoteChanged = (previous = {}, items = [], labor = 0, customerDetails = {}) => {
   const previousItems = (previous.itensOrcamento || []).map(item => ({
@@ -251,7 +261,7 @@ const buildCustomerMessage = (manutencao) => {
   ].join('\n');
 };
 
-const renderMaintenanceForm = async (res, statusCode, manutencao, error) => {
+const renderMaintenanceForm = async (res, statusCode, manutencao, error, currentStatus = manutencao.status || 'em_analise') => {
   const [clientes, componentes] = await Promise.all([
     Cliente.find().sort({ nome: 1 }).lean(),
     Componente.find().sort({ nome: 1 }).lean()
@@ -261,6 +271,9 @@ const renderMaintenanceForm = async (res, statusCode, manutencao, error) => {
     manutencao,
     clientes,
     componentes,
+    currentStatus,
+    allowedStatuses: getAllowedStatusTransitions(currentStatus),
+    statusLabels: STATUS_LABELS,
     error
   });
 };
@@ -373,16 +386,36 @@ export const generateApprovalLink = async (req, res) => {
       return res.redirect(`/manutencoes/${manutencao._id}`);
     }
 
+    const itensOrcamento = manutencao.itensOrcamento || [];
+    const maoDeObraSalva = Number(manutencao.valorMaoDeObra || 0);
+    const valorMaoDeObra = !itensOrcamento.length && Number(manutencao.valorTotal || 0) > maoDeObraSalva
+      ? Number(manutencao.valorTotal)
+      : maoDeObraSalva;
+    const itensValidos = itensOrcamento.every(item =>
+      typeof item.descricao === 'string'
+      && item.descricao.trim()
+      && Number.isInteger(Number(item.quantidade))
+      && Number(item.quantidade) > 0
+      && Number.isFinite(Number(item.valorUnitario))
+      && Number(item.valorUnitario) >= 0
+    );
+    const valorTotal = itensOrcamento.length
+      ? getQuoteTotal(itensOrcamento, valorMaoDeObra)
+      : valorMaoDeObra;
+    if (
+      (!itensOrcamento.length && valorMaoDeObra <= 0)
+      || !itensValidos
+      || !Number.isFinite(valorMaoDeObra)
+      || valorMaoDeObra < 0
+      || !Number.isFinite(valorTotal)
+    ) {
+      setFlash(req, 'error', 'Preencha o orçamento com ao menos uma peça ou um valor de mão de obra válido antes de gerar o link.');
+      return res.redirect(`/manutencoes/${manutencao._id}`);
+    }
+
     const token = randomBytes(32).toString('hex');
     const tokenAprovacaoHash = getApprovalTokenHash(token);
     const tokenAprovacaoExpiraEm = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    const itensOrcamento = manutencao.itensOrcamento || [];
-    const valorMaoDeObra = !itensOrcamento.length && Number(manutencao.valorTotal || 0) > Number(manutencao.valorMaoDeObra || 0)
-      ? Number(manutencao.valorTotal)
-      : Number(manutencao.valorMaoDeObra || 0);
-    const valorTotal = itensOrcamento.length
-      ? getQuoteTotal(itensOrcamento, valorMaoDeObra)
-      : Number(manutencao.valorTotal || valorMaoDeObra);
 
     await Manutencao.updateOne({ _id: manutencao._id }, {
       $set: {
@@ -499,7 +532,15 @@ export const formCreate = async (req, res) => {
       Cliente.find().sort({ nome: 1 }).lean(),
       Componente.find().sort({ nome: 1 }).lean()
     ]);
-    res.render('manutencao/form', { manutencao: {}, clientes, componentes, error: null });
+    res.render('manutencao/form', {
+      manutencao: {},
+      clientes,
+      componentes,
+      currentStatus: 'em_analise',
+      allowedStatuses: getAllowedStatusTransitions('em_analise'),
+      statusLabels: STATUS_LABELS,
+      error: null
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send('Erro ao abrir formulário de manutenção');
@@ -598,7 +639,15 @@ export const formEdit = async (req, res) => {
       Cliente.find().sort({ nome: 1 }).lean(),
       Componente.find().sort({ nome: 1 }).lean()
     ]);
-    res.render('manutencao/form', { manutencao, clientes, componentes, error: null });
+    res.render('manutencao/form', {
+      manutencao,
+      clientes,
+      componentes,
+      currentStatus: manutencao.status,
+      allowedStatuses: getAllowedStatusTransitions(manutencao.status),
+      statusLabels: STATUS_LABELS,
+      error: null
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send('Erro ao abrir edição');
@@ -606,9 +655,11 @@ export const formEdit = async (req, res) => {
 };
 
 export const update = async (req, res) => {
+  let currentStatus = 'em_analise';
   try {
     const manutencaoAtual = await Manutencao.findById(req.params.id).lean();
     if (!manutencaoAtual) return res.status(404).send('Manutenção não encontrada');
+    currentStatus = manutencaoAtual.status;
     if (manutencaoAtual.status === 'concluido') {
       setFlash(req, 'warning', 'Uma OS concluída não pode ser alterada.');
       return res.redirect(`/manutencoes/${req.params.id}`);
@@ -641,7 +692,8 @@ export const update = async (req, res) => {
         res,
         400,
         { ...manutencaoAtual, ...update, _id: req.params.id },
-        'Selecione um cliente e informe os dados do equipamento e do problema.'
+        'Selecione um cliente e informe os dados do equipamento e do problema.',
+        manutencaoAtual.status
       );
     }
 
@@ -657,26 +709,38 @@ export const update = async (req, res) => {
 
     const clienteExiste = await Cliente.exists({ _id: update.cliente });
     if (!clienteExiste) {
-      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'O cliente selecionado não existe mais.');
+      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'O cliente selecionado não existe mais.', manutencaoAtual.status);
     }
 
     const isRepairStarted = manutencaoAtual.status === 'em_reparo' || manutencaoAtual.status === 'concluido';
     if (status === 'em_reparo' && manutencaoAtual.status !== 'em_reparo' && manutencaoAtual.status !== 'orcamento_aprovado') {
-      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'O cliente precisa aprovar o orçamento antes de iniciar o reparo.');
+      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'O cliente precisa aprovar o orçamento antes de iniciar o reparo.', manutencaoAtual.status);
     }
     if (isRepairStarted && !['em_reparo', 'concluido'].includes(status)) {
-      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'Uma OS com reparo iniciado não pode voltar para aprovação ou análise.');
+      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'Uma OS com reparo iniciado não pode voltar para aprovação ou análise.', manutencaoAtual.status);
     }
     if (status === 'concluido' && !['em_reparo', 'concluido'].includes(manutencaoAtual.status)) {
-      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'Inicie o reparo após a aprovação antes de concluir a OS.');
+      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'Inicie o reparo após a aprovação antes de concluir a OS.', manutencaoAtual.status);
     }
     if (['aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado'].includes(status) && status !== manutencaoAtual.status) {
-      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'A situação da aprovação é atualizada pelo fluxo do orçamento.');
+      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'A situação da aprovação é atualizada pelo fluxo do orçamento.', manutencaoAtual.status);
+    }
+    if (!getAllowedStatusTransitions(manutencaoAtual.status).includes(status)) {
+      return renderMaintenanceForm(res, 400, { ...manutencaoAtual, ...update, _id: req.params.id }, 'Essa mudança de status não é permitida. Use as ações disponíveis para avançar no fluxo da OS.', manutencaoAtual.status);
+    }
+
+    const invalidatesApproval = quoteChanged && ['aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado'].includes(manutencaoAtual.status);
+    if (invalidatesApproval) {
+      update.status = 'em_analise';
+      update.aprovadoEm = null;
+      update.recusadoEm = null;
+      update.tokenAprovacaoHash = null;
+      update.tokenAprovacaoExpiraEm = null;
     }
 
     const previousUsage = getStoredComponentUsage(manutencaoAtual);
     const nextUsage = itensOrcamento.map(item => ({ componente: String(item.componente), quantidade: item.quantidade }));
-    const shouldDeductStock = status === 'em_reparo' || status === 'concluido';
+    const shouldDeductStock = update.status === 'em_reparo' || update.status === 'concluido';
     const legacyStockWasDeducted = manutencaoAtual.estoqueBaixado === undefined;
     const stockWasDeducted = manutencaoAtual.estoqueBaixado === true || legacyStockWasDeducted;
     const stockDiff = shouldDeductStock && stockWasDeducted
@@ -690,14 +754,6 @@ export const update = async (req, res) => {
       ? nextUsage.map(item => ({ componente: item.componente, quantidade: item.quantidade }))
       : manutencaoAtual.componentesUsados || [];
     update.estoqueBaixado = shouldDeductStock || stockWasDeducted;
-    const invalidatesApproval = quoteChanged && ['aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado'].includes(manutencaoAtual.status);
-    if (invalidatesApproval) {
-      update.status = 'em_analise';
-      update.aprovadoEm = null;
-      update.recusadoEm = null;
-      update.tokenAprovacaoHash = null;
-      update.tokenAprovacaoExpiraEm = null;
-    }
     try {
       const historyType = update.status !== manutencaoAtual.status ? 'Mudança de status' : 'Atualização';
       const historyDescription = update.status !== manutencaoAtual.status
@@ -732,7 +788,8 @@ export const update = async (req, res) => {
             descricao: sanitizeText(req.body[`descricaoComponente-${item.componente}`])
           }))
         },
-        err.message
+        err.message,
+        currentStatus
       );
     }
     res.status(500).send('Erro ao atualizar manutenção');

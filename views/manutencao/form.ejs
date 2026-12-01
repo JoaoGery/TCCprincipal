@@ -142,20 +142,21 @@
                 <div class="row g-3">
                   <div class="col-md-6">
                     <label class="form-label" for="status">Status</label>
-                    <select id="status" class="form-select" name="status">
-                      <option value="em_analise" <%=manutencao.status==='em_analise' ? 'selected' : '' %>>Em análise
-                      </option>
-                      <option value="aguardando_aprovacao" <%=manutencao.status==='aguardando_aprovacao' ? 'selected'
-                        : '' %>>Aguardando aprovação</option>
-                      <option value="orcamento_aprovado" <%=manutencao.status==='orcamento_aprovado' ? 'selected' : ''
-                        %>>Orçamento aprovado</option>
-                      <option value="orcamento_recusado" <%=manutencao.status==='orcamento_recusado' ? 'selected' : ''
-                        %>>Orçamento recusado</option>
-                      <option value="em_reparo" <%=manutencao.status==='em_reparo' ? 'selected' : '' %>>Em reparo
-                      </option>
-                      <option value="concluido" <%=manutencao.status==='concluido' ? 'selected' : '' %>>Concluído
-                      </option>
-                    </select>
+                    <% if (allowedStatuses.length > 1) { %>
+                      <select id="status" class="form-select" name="status">
+                        <% allowedStatuses.forEach(function(statusOption) { %>
+                          <option value="<%= statusOption %>" <%=currentStatus===statusOption ? 'selected' : '' %>>
+                            <%= statusLabels[statusOption] %>
+                          </option>
+                          <% }) %>
+                      </select>
+                    <% } else { %>
+                      <div class="form-control bg-light" role="status">
+                        <%= statusLabels[currentStatus] || currentStatus %>
+                      </div>
+                      <input type="hidden" name="status" value="<%= currentStatus %>">
+                      <small class="form-text">Este status é alterado pelas ações do fluxo do orçamento.</small>
+                    <% } %>
                   </div>
 
                   <div class="col-12">
