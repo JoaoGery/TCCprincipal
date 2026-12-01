@@ -84,12 +84,16 @@ export const exportCsv = async (req, res) => {
     };
 
     const linhas = [
-      ['OS', 'Entrada', 'Cliente', 'Equipamento', 'Status', 'Valor', 'Saída'],
+      ['OS', 'Entrada', 'Cliente', 'Equipamento', 'O que foi feito', 'Status', 'Valor', 'Saída'],
       ...ordens.map(ordem => [
         ordem.numeroOrdem || '',
         ordem.dataEntrada ? new Date(ordem.dataEntrada).toLocaleDateString('pt-BR') : '',
         ordem.cliente?.nome || '',
         `${ordem.marcaComputador || ''} ${ordem.modeloComputador || ''}`.trim(),
+        [
+          ordem.diagnosticoTecnico && `Diagnóstico: ${ordem.diagnosticoTecnico}`,
+          ordem.observacoes && `Observações: ${ordem.observacoes}`
+        ].filter(Boolean).join(' | '),
         STATUS_LABELS[ordem.status] || ordem.status || '',
         Number(ordem.valorTotal || 0).toFixed(2).replace('.', ','),
         ordem.dataSaida ? new Date(ordem.dataSaida).toLocaleDateString('pt-BR') : ''
