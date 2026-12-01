@@ -387,6 +387,11 @@
     </section>
 
     <section class="print-section">
+      <h2>Tipo de serviço</h2>
+      <p><%= serviceTypeLabels[manutencao.tipoServico] || 'Ainda não definido.' %></p>
+    </section>
+
+    <section class="print-section">
       <h2>Problema informado</h2>
       <p>
         <%= manutencao.descricaoProblema || 'Não informado.' %>

@@ -370,7 +370,8 @@ export const view = async (req, res) => {
       : null;
     res.render('manutencao/view', {
       manutencao, mensagemCliente, whatsappUrl, gmailUrl,
-      approvalUrl, quoteWhatsappUrl, quoteGmailUrl
+      approvalUrl, quoteWhatsappUrl, quoteGmailUrl,
+      serviceTypeLabels: SERVICE_TYPE_LABELS
     });
   } catch (err) {
     console.error(err);
