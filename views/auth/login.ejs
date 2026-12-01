@@ -35,7 +35,11 @@
           </div>
 
           <button class="btn btn-primary w-100" type="submit">Entrar no painel</button>
-          <p class="auth-switch mb-0">Ainda não possui acesso? <a href="/auth/register">Criar conta</a></p>
+          <% if (registrationEnabled) { %>
+            <p class="auth-switch mb-0">Tem um convite? <a href="/auth/register">Criar conta</a></p>
+          <% } else { %>
+            <p class="auth-switch mb-0">O cadastro está fechado. Solicite um convite ao administrador.</p>
+          <% } %>
         </form>
       </div>
     </section>

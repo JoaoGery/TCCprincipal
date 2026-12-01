@@ -61,14 +61,15 @@ Edite `.env` e configure:
 
 ```env
 MONGODB_URI=mongodb://127.0.0.1:27017/manutencao_computadores
-SESSION_SECRET=uma_chave_segura_para_sessao
+SESSION_SECRET=
+REGISTRATION_CODE=
 PORT=3001
 NODE_ENV=development
 # Opcional localmente; em produção, use a URL pública do serviço.
 PUBLIC_BASE_URL=http://localhost:3001
 ```
 
-Não envie o arquivo `.env` ao Git. Em produção, use variáveis de ambiente configuradas na plataforma de hospedagem.
+Gere valores aleatórios e diferentes para `SESSION_SECRET` e `REGISTRATION_CODE` com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. A aplicação não inicia sem `SESSION_SECRET`. O `REGISTRATION_CODE` autoriza novos cadastros; deixe-o vazio para manter o cadastro fechado e compartilhe o código somente com pessoas autorizadas. Não envie o arquivo `.env` ao Git. Em produção, use variáveis de ambiente configuradas na plataforma de hospedagem.
 
 3. Inicie o projeto:
 
@@ -89,6 +90,7 @@ Em **Environment Variables**, configure:
 
 - `MONGODB_URI`: URI de conexão do MongoDB Atlas.
 - `SESSION_SECRET`: segredo forte e exclusivo para as sessões.
+- `REGISTRATION_CODE`: código de convite para novos cadastros; sem essa variável, o cadastro fica desativado.
 - `NODE_ENV`: `production`, para habilitar o cookie seguro de sessão.
 - `PUBLIC_BASE_URL`: URL pública do serviço, por exemplo `https://seu-servico.onrender.com`, para gerar links de aprovação com o endereço correto.
 
@@ -102,7 +104,7 @@ O Render fornece a variável `PORT` para o serviço; não é necessário definir
 - `/manutencoes` - Gestão de ordens de serviço (requer login)
 - `/componentes` - Gestão de componentes (requer login)
 - `/auth/login` - Login
-- `/auth/register` - Cadastro de usuário
+- `/auth/register` - Cadastro de usuário mediante código de convite
 - `/orcamentos/:token` - Consulta e decisão pública sobre um orçamento; o link também pode usar `/manutencoes/orcamento/:token`
 
 ## Regras de negócio importantes

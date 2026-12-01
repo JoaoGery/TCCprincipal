@@ -17,9 +17,14 @@ import * as manutencaoController from '../controllers/manutencao.js';
 dotenv.config();
 
 const mongoUrl = process.env.MONGODB_URI;
+const sessionSecret = process.env.SESSION_SECRET?.trim();
 
 if (!mongoUrl) {
   throw new Error('Defina a variável MONGODB_URI no arquivo .env');
+}
+
+if (!sessionSecret) {
+  throw new Error('Defina a variável SESSION_SECRET no ambiente.');
 }
 
 export const connectDatabase = async () => {
@@ -74,7 +79,7 @@ export const createApp = async () => {
   }
 
   app.use(session({
-    secret: process.env.SESSION_SECRET || 'assisttech-tcc-secret-dev',
+    secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
     store: sessionStore || undefined,

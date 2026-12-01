@@ -12,9 +12,9 @@
 
     <section class="auth-form-area" aria-labelledby="register-title">
       <div class="page-heading text-center">
-        <div class="page-eyebrow">Novo acesso</div>
+        <div class="page-eyebrow">Acesso por convite</div>
         <h1 class="page-title" id="register-title">Criar conta</h1>
-        <p class="page-subtitle mx-auto">Crie uma conta para operar o sistema de assistência técnica.</p>
+        <p class="page-subtitle mx-auto">Informe o código de convite para criar uma conta no sistema.</p>
       </div>
 
       <div class="auth-form">
@@ -32,6 +32,11 @@
           <div>
             <label class="form-label" for="email">E-mail</label>
             <input class="form-control" type="email" id="email" name="email" value="<%= user.email || '' %>" autocomplete="email" required>
+          </div>
+
+          <div>
+            <label class="form-label" for="codigoConvite">Código de convite</label>
+            <input class="form-control" type="password" id="codigoConvite" name="codigoConvite" autocomplete="off" required>
           </div>
 
           <div>
