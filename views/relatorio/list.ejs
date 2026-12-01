@@ -1,0 +1,88 @@
+<%- include('../partials/header', { title: 'Relatórios | AssistTech' }) %>
+
+<div class="container">
+  <%- include('../partials/flash') %>
+  <div class="d-flex flex-column flex-md-row justify-content-between gap-3 page-heading">
+    <div>
+      <div class="page-eyebrow">Indicadores gerenciais</div>
+      <h1 class="page-title">Relatório de ordens de serviço</h1>
+      <p class="page-subtitle">Filtre por período e status para análise e exportação.</p>
+    </div>
+  </div>
+
+  <form class="content-card filter-card mb-3" method="get" action="/relatorios">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label" for="dataInicial">Data inicial</label>
+        <input id="dataInicial" type="date" name="dataInicial" class="form-control" value="<%= dataInicial || '' %>">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="dataFinal">Data final</label>
+        <input id="dataFinal" type="date" name="dataFinal" class="form-control" value="<%= dataFinal || '' %>">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="status">Status</label>
+        <select id="status" name="status" class="form-select">
+          <option value="">Todos</option>
+          <% Object.keys(statusLabels).forEach(function(key) { %>
+            <option value="<%= key %>" <%= status === key ? 'selected' : '' %>><%= statusLabels[key] %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Gerar relatório</button>
+        <a class="btn btn-outline-secondary" href="/relatorios">Limpar</a>
+        <a class="btn btn-outline-success ms-md-auto" href="/relatorios/exportar.csv?<%= new URLSearchParams({ dataInicial: dataInicial || '', dataFinal: dataFinal || '', status: status || '' }).toString() %>">Exportar CSV</a>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">Imprimir</button>
+      </div>
+    </div>
+  </form>
+
+  <section class="metric-grid mb-4">
+    <div class="metric-card"><div class="metric-value"><%= totalOrdens %></div><div class="metric-label">Ordens no período</div></div>
+    <div class="metric-card"><div class="metric-value"><%= ordens.filter(ordem => ordem.status === 'concluido').length %></div><div class="metric-label">Ordens concluídas</div></div>
+    <div class="metric-card"><div class="metric-value text-success">R$ <%= Number(faturamentoConcluido).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) %></div><div class="metric-label">Faturamento concluído</div></div>
+    <div class="metric-card"><div class="metric-value">R$ <%= Number(valorTotal).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) %></div><div class="metric-label">Valor total das ordens</div></div>
+  </section>
+
+  <section class="content-card mb-4">
+    <div class="card-header"><span>Distribuição por status</span></div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Status</th><th>Quantidade</th></tr></thead>
+        <tbody>
+          <% porStatus.forEach(function(item) { %>
+            <tr><td><%= item.label %></td><td><strong><%= item.quantidade %></strong></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="content-card">
+    <div class="card-header"><span>Ordens encontradas</span></div>
+    <% if (!ordens.length) { %>
+      <div class="empty-state">Nenhuma ordem encontrada para os filtros selecionados.</div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>OS</th><th>Entrada</th><th>Cliente</th><th>Equipamento</th><th>Status</th><th>Valor</th></tr></thead>
+          <tbody>
+            <% ordens.forEach(function(ordem) { %>
+              <tr>
+                <td><a href="/manutencoes/<%= ordem._id %>"><strong><%= ordem.numeroOrdem || '-' %></strong></a></td>
+                <td><%= ordem.dataEntrada ? new Date(ordem.dataEntrada).toLocaleDateString('pt-BR') : '-' %></td>
+                <td><%= ordem.cliente?.nome || '-' %></td>
+                <td><%= ordem.marcaComputador || '-' %> <%= ordem.modeloComputador || '' %></td>
+                <td><%= statusLabels[ordem.status] || ordem.status || '-' %></td>
+                <td>R$ <%= Number(ordem.valorTotal || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

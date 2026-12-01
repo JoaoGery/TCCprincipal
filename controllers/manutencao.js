@@ -16,6 +16,27 @@ const STATUS_LABELS = {
   concluido: 'Concluído'
 };
 
+const maintenanceHistory = (tipo, descricao, req) => ({
+  data: new Date(),
+  tipo,
+  descricao,
+  usuario: req?.session?.userNome || 'Sistema'
+});
+
+const getPage = (value, fallback = 1) => {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+};
+
+const paginationData = (page, limit, total) => ({
+  page,
+  limit,
+  total,
+  pages: Math.max(1, Math.ceil(total / limit)),
+  hasPrevious: page > 1,
+  hasNext: page < Math.ceil(total / limit)
+});
+
 const nextServiceOrder = async () => {
   const year = new Date().getFullYear();
   const counter = await Contador.findOneAndUpdate(
@@ -248,6 +269,8 @@ export const list = async (req, res) => {
   try {
     const status = sanitizeText(req.query.status);
     const q = sanitizeText(req.query.q);
+    const page = getPage(req.query.page);
+    const limit = 10;
     const filtro = {};
 
     if (VALID_STATUSES.includes(status)) {
@@ -268,12 +291,18 @@ export const list = async (req, res) => {
       ];
     }
 
+    const total = await Manutencao.countDocuments(filtro);
+    const calculatedPages = Math.max(1, Math.ceil(total / limit));
+    const safePage = Math.min(page, calculatedPages);
+    const pagination = paginationData(safePage, limit, total);
     const manutencoes = await Manutencao.find(filtro)
       .populate('cliente componentes')
       .sort({ dataEntrada: -1 })
+      .skip((pagination.page - 1) * limit)
+      .limit(limit)
       .lean();
 
-    res.render('manutencao/list', { manutencoes, q, status });
+    res.render('manutencao/list', { manutencoes, q, status, pagination });
   } catch (err) {
     console.error(err);
     res.status(500).send('Erro ao listar manutenções');
@@ -365,7 +394,8 @@ export const generateApprovalLink = async (req, res) => {
         tokenAprovacaoExpiraEm,
         aprovadoEm: null,
         recusadoEm: null
-      }
+      },
+      $push: { historico: maintenanceHistory('Orçamento', 'Link de aprovação criado; validade de 7 dias.', req) }
     });
 
     setFlash(req, 'success', 'Link do orçamento criado. Envie-o ao cliente pelo WhatsApp ou Gmail. O link expira em 7 dias.');
@@ -449,7 +479,12 @@ export const decidePublicQuote = async (req, res) => {
         status: aprovado ? 'orcamento_aprovado' : 'orcamento_recusado',
         aprovadoEm: aprovado ? new Date() : null,
         recusadoEm: aprovado ? null : new Date()
-      }
+      },
+      $push: { historico: maintenanceHistory(
+        aprovado ? 'Aprovado' : 'Recusado',
+        aprovado ? 'Cliente aprovou o orçamento pelo link público.' : 'Cliente recusou o orçamento pelo link público.',
+        null
+      ) }
     });
     return res.redirect(`/orcamentos/${token}`);
   } catch (err) {
@@ -509,7 +544,8 @@ export const create = async (req, res) => {
       valorMaoDeObra,
       valorTotal,
       estoqueBaixado: false,
-      status: 'em_analise'
+      status: 'em_analise',
+      historico: [maintenanceHistory('Criação', 'Ordem de serviço aberta.', req)]
     });
 
     const prepararEnvio = req.body.prepararEnvio === 'on';
@@ -663,7 +699,14 @@ export const update = async (req, res) => {
       update.tokenAprovacaoExpiraEm = null;
     }
     try {
-      await Manutencao.findByIdAndUpdate(req.params.id, Object.keys(unset).length ? { $set: update, $unset: unset } : { $set: update }, { runValidators: true });
+      const historyType = update.status !== manutencaoAtual.status ? 'Mudança de status' : 'Atualização';
+      const historyDescription = update.status !== manutencaoAtual.status
+        ? `Status alterado de "${STATUS_LABELS[manutencaoAtual.status]}" para "${STATUS_LABELS[update.status]}".`
+        : 'Dados da ordem de serviço atualizados.';
+      const operation = Object.keys(unset).length
+        ? { $set: update, $unset: unset, $push: { historico: maintenanceHistory(historyType, historyDescription, req) } }
+        : { $set: update, $push: { historico: maintenanceHistory(historyType, historyDescription, req) } };
+      await Manutencao.findByIdAndUpdate(req.params.id, operation, { runValidators: true });
     } catch (error) {
       if (stockDiff.length) await adjustStockForUsageDiff(stockDiff.map(item => ({ ...item, quantidade: -item.quantidade })));
       throw error;

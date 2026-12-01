@@ -17,6 +17,8 @@ const clienteData = (body = {}) => ({
 export const list = async (req, res) => {
   try {
     const q = sanitizeText(req.query?.q);
+    const page = Math.max(1, Number.parseInt(req.query?.page, 10) || 1);
+    const limit = 10;
     const filtro = q ? {
       $or: [
         { nome: { $regex: q, $options: 'i' } },
@@ -25,8 +27,12 @@ export const list = async (req, res) => {
       ]
     } : {};
 
-    const clientes = await Cliente.find(filtro).sort({ nome: 1 }).lean();
-    return res.render('cliente/lst', { clientes, q });
+    const total = await Cliente.countDocuments(filtro);
+    const pages = Math.max(1, Math.ceil(total / limit));
+    const safePage = Math.min(page, pages);
+    const clientes = await Cliente.find(filtro).sort({ nome: 1 }).skip((safePage - 1) * limit).limit(limit).lean();
+    const pagination = { page: safePage, pages, total, hasPrevious: safePage > 1, hasNext: safePage < pages };
+    return res.render('cliente/lst', { clientes, q, pagination });
   } catch (err) {
     console.error('Erro ao listar clientes:', err);
     return res.status(500).send('Erro ao listar clientes.');

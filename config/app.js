@@ -10,6 +10,7 @@ import clienteRouter from '../routes/clienteRoutes.js';
 import authRouter from '../routes/auth.js';
 import manutencaoRouter from '../routes/manutencaoRoutes.js';
 import componenteRouter from '../routes/componenteRoutes.js';
+import relatorioRouter from '../routes/relatorioRoutes.js';
 import routeRouter from '../routes/route.js';
 import * as manutencaoController from '../controllers/manutencao.js';
 
@@ -102,6 +103,7 @@ export const createApp = async () => {
   app.post('/manutencoes/orcamento/:token/decisao', manutencaoController.decidePublicQuote);
   app.use('/manutencoes', manutencaoRouter);
   app.use('/componentes', componenteRouter);
+  app.use('/relatorios', relatorioRouter);
   app.use('/', routeRouter);
 
   app.use((req, res) => {

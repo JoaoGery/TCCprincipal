@@ -108,6 +108,15 @@
               </table>
             </div>
             <% } %>
+            <% if (pagination && pagination.pages > 1) { %>
+              <nav class="pagination-nav" aria-label="Paginação das ordens de serviço">
+                <a class="btn btn-sm btn-outline-primary <%= pagination.hasPrevious ? '' : 'disabled' %>"
+                   href="?<%= new URLSearchParams({ q: q || '', status: status || '', page: String(pagination.page - 1) }).toString() %>">Anterior</a>
+                <span>Página <%= pagination.page %> de <%= pagination.pages %></span>
+                <a class="btn btn-sm btn-outline-primary <%= pagination.hasNext ? '' : 'disabled' %>"
+                   href="?<%= new URLSearchParams({ q: q || '', status: status || '', page: String(pagination.page + 1) }).toString() %>">Próxima</a>
+              </nav>
+            <% } %>
       </section>
   </div>
 

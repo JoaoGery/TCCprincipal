@@ -90,6 +90,26 @@
                     <%= manutencao.observacoes || 'Nenhuma observação registrada.' %>
                   </p>
                 </section>
+
+                <section class="content-card form-card mt-3">
+                  <h2 class="h5 mb-3">Histórico da ordem</h2>
+                  <% if (manutencao.historico && manutencao.historico.length) { %>
+                    <div class="timeline-list">
+                      <% [...manutencao.historico].reverse().forEach(function(evento) { %>
+                        <div class="timeline-item">
+                          <strong><%= evento.tipo %></strong>
+                          <p class="mb-1"><%= evento.descricao %></p>
+                          <small class="text-secondary">
+                            <%= evento.data ? new Date(evento.data).toLocaleString('pt-BR') : '-' %>
+                            <% if (evento.usuario) { %> · <%= evento.usuario %><% } %>
+                          </small>
+                        </div>
+                      <% }) %>
+                    </div>
+                  <% } else { %>
+                    <p class="text-secondary mb-0">Nenhuma atualização registrada.</p>
+                  <% } %>
+                </section>
               </div>
 
               <div class="col-lg-4">

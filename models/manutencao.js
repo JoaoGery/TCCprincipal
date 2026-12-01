@@ -35,6 +35,12 @@ const ManutencaoSchema = new mongoose.Schema({
     componente: { type: mongoose.Schema.Types.ObjectId, ref: 'Componente', required: true },
     quantidade: { type: Number, required: true, min: 1, default: 1 }
   }],
+  historico: [{
+    data: { type: Date, default: Date.now },
+    tipo: { type: String, trim: true, default: 'Atualização' },
+    descricao: { type: String, required: true, trim: true },
+    usuario: { type: String, trim: true }
+  }],
   valorTotal: { type: Number, default: 0, min: 0 },
   observacoes: { type: String, trim: true }
 }, { timestamps: true });

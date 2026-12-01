@@ -16,6 +16,8 @@ export const list = async (req, res) => {
   try {
     const q = (req.query.q || '').trim();
     const categoria = (req.query.categoria || '').trim();
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = 10;
     const filtro = {};
 
     if (q) {
@@ -30,8 +32,12 @@ export const list = async (req, res) => {
       filtro.categoria = categoria;
     }
 
-    const componentes = await Componente.find(filtro).sort({ nome: 1 }).lean();
-    res.render('componente/list', { componentes, q, categoria });
+    const total = await Componente.countDocuments(filtro);
+    const pages = Math.max(1, Math.ceil(total / limit));
+    const safePage = Math.min(page, pages);
+    const componentes = await Componente.find(filtro).sort({ nome: 1 }).skip((safePage - 1) * limit).limit(limit).lean();
+    const pagination = { page: safePage, pages, total, hasPrevious: safePage > 1, hasNext: safePage < pages };
+    res.render('componente/list', { componentes, q, categoria, pagination });
   } catch (err) {
     console.error(err);
     res.status(500).send('Erro ao listar componentes');

@@ -1480,3 +1480,37 @@ html[data-contrast="high"] body :focus-visible {
     margin: 12mm;
   }
 }
+ .pagination-nav {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 1rem;
+   padding: 1rem;
+   border-top: 1px solid var(--bs-border-color);
+ }
+
+ .pagination-nav .disabled {
+   pointer-events: none;
+   opacity: 0.55;
+ }
+
+ .timeline-list {
+   border-left: 2px solid #d8e1f0;
+   margin-left: 0.35rem;
+ }
+
+ .timeline-item {
+   position: relative;
+   padding: 0 0 1rem 1.1rem;
+ }
+
+ .timeline-item::before {
+   content: "";
+   position: absolute;
+   left: -0.32rem;
+   top: 0.28rem;
+   width: 0.55rem;
+   height: 0.55rem;
+   border-radius: 50%;
+   background: var(--app-primary);
+ }
