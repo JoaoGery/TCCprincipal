@@ -1,6 +1,6 @@
 <%- include('../partials/header', { title: 'Relatórios | AssistTech' }) %>
 
-<div class="container">
+<div class="container report-page">
   <%- include('../partials/flash') %>
   <div class="d-flex flex-column flex-md-row justify-content-between gap-3 page-heading">
     <div>
@@ -45,7 +45,7 @@
     <div class="metric-card"><div class="metric-value">R$ <%= Number(valorTotal).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) %></div><div class="metric-label">Valor total das ordens</div></div>
   </section>
 
-  <section class="content-card mb-4">
+  <section class="content-card mb-4 report-summary">
     <div class="card-header"><span>Distribuição por status</span></div>
     <div class="table-responsive">
       <table class="table align-middle mb-0">

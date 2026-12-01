@@ -1350,6 +1350,66 @@ html[data-contrast="high"] body :focus-visible {
     display: none !important;
   }
 
+  body > .app-shell > .report-page {
+    display: block !important;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .report-page .filter-card {
+    display: none !important;
+  }
+
+  .report-page .page-heading {
+    margin-bottom: 8mm;
+  }
+
+  .report-page .metric-card,
+  .report-page .report-summary {
+    color: #111;
+    background: #fff;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .report-page .content-card {
+    color: #111;
+    background: #fff;
+    border: 1px solid #bbb;
+    box-shadow: none;
+  }
+
+  .report-page .table-responsive {
+    overflow: visible !important;
+  }
+
+  .report-page table {
+    width: 100% !important;
+    font-size: 9pt;
+  }
+
+  .report-page thead {
+    display: table-header-group;
+  }
+
+  .report-page tr {
+    break-inside: avoid;
+  }
+
+  .report-page th,
+  .report-page td {
+    padding: 5px !important;
+    color: #111 !important;
+    white-space: normal !important;
+  }
+
+  .report-page a {
+    color: #111;
+    text-decoration: none;
+  }
+
   .print-document {
     width: 100%;
     max-width: 190mm;
