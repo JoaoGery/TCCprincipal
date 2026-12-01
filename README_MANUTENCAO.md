@@ -12,7 +12,7 @@ Aplicação web para gestão de assistência técnica de computadores, desenvolv
 - Catálogo de componentes com categoria, estoque, preço e fornecedor.
 - Associação de componentes utilizados em uma manutenção.
 - Geração automática de número de ordem de serviço (ex.: `OS-2026-0001`).
-- Baixa e devolução de estoque com validação de disponibilidade.
+- Baixa e devolução de estoque com validação de disponibilidade; ao excluir uma OS, inclusive concluída, os componentes baixados são devolvidos.
 - Alertas de estoque baixo e faturamento de serviços concluídos no dashboard.
 - Impressão das vias da empresa e do cliente para a ordem de serviço.
 - Autenticação de usuários com senhas armazenadas como hash usando bcryptjs.
@@ -109,7 +109,7 @@ O Render fornece a variável `PORT` para o serviço; não é necessário definir
 
 - Os componentes e quantidades selecionados compõem o orçamento; eles não são baixados do estoque enquanto aguardam aprovação.
 - A OS passa por análise e aprovação do orçamento. O cliente pode aprovar ou recusar por um link individual, válido por sete dias.
-- O estoque é baixado na quantidade orçada quando uma OS aprovada passa para "Em reparo"; ao excluir uma OS com estoque baixado, as quantidades são devolvidas.
+- O estoque é baixado na quantidade orçada quando uma OS aprovada passa para "Em reparo"; ao excluir uma OS em qualquer status, inclusive concluída, as quantidades baixadas são devolvidas.
 - Configure `PUBLIC_BASE_URL` com a URL pública da aplicação para gerar links de aprovação com o domínio desejado. Se não estiver configurada, a aplicação usa o protocolo e o host da requisição.
 - Clientes e componentes vinculados a ordens de serviço não podem ser excluídos, preservando a rastreabilidade dos atendimentos.
 - Ao concluir uma ordem, a data de saída é registrada automaticamente e o valor entra no faturamento exibido no painel.

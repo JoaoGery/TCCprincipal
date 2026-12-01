@@ -743,11 +743,6 @@ export const remove = async (req, res) => {
   try {
     const manutencao = await Manutencao.findById(req.params.id).lean();
 
-    if (manutencao?.status === 'concluido') {
-      setFlash(req, 'warning', 'Uma OS concluída não pode ser excluída.');
-      return res.redirect(`/manutencoes/${req.params.id}`);
-    }
-
     if (manutencao) {
       if (manutencao.estoqueBaixado === true || manutencao.estoqueBaixado === undefined) {
         await releaseComponentUsage(getStoredComponentUsage(manutencao));
