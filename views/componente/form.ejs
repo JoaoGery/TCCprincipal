@@ -34,8 +34,9 @@
       </div>
 
       <div class="col-md-6">
-        <label class="form-label" for="quantidadeDisponivel">Quantidade disponível</label>
-        <input id="quantidadeDisponivel" type="number" class="form-control" name="quantidadeDisponivel" value="<%= componente.quantidadeDisponivel || 0 %>" min="0" required>
+        <label class="form-label" for="quantidadeDisponivel"><%= componente._id ? 'Quantidade disponível' : 'Estoque inicial' %></label>
+        <input id="quantidadeDisponivel" type="number" class="form-control" name="quantidadeDisponivel" value="<%= componente.quantidadeDisponivel || 0 %>" min="0" step="1" <%= componente._id ? 'disabled' : 'required' %>>
+        <div class="form-text"><%= componente._id ? 'O saldo é alterado por novas entradas e pelo consumo nas ordens de serviço.' : 'O estoque inicial será identificado como saldo sem nota fiscal. Registre novas compras em Entradas de estoque.' %></div>
       </div>
 
       <div class="col-md-6">

@@ -46,7 +46,18 @@ const ManutencaoSchema = new mongoose.Schema({
   }],
   componentesUsados: [{
     componente: { type: mongoose.Schema.Types.ObjectId, ref: 'Componente', required: true },
-    quantidade: { type: Number, required: true, min: 1, default: 1 }
+    quantidade: { type: Number, required: true, min: 1, default: 1 },
+    quantidadeSemRastreabilidade: { type: Number, min: 0, default: 0 },
+    lotes: [{
+      loteId: { type: mongoose.Schema.Types.ObjectId },
+      quantidade: { type: Number, required: true, min: 1 },
+      numeroLote: { type: String, trim: true, default: '' },
+      numeroNotaFiscal: { type: String, trim: true, default: '' },
+      chaveAcesso: { type: String, trim: true, default: '' },
+      dataNotaFiscal: { type: Date },
+      fornecedor: { type: String, trim: true, default: '' },
+      origem: { type: String, trim: true, default: '' }
+    }]
   }],
   historico: [{
     data: { type: Date, default: Date.now },

@@ -4,6 +4,11 @@ import Cliente from '../models/cliente.js';
 import Contador from '../models/contador.js';
 import { isValidObjectId, parsePositiveNumber, sanitizeText } from '../utils/validators.js';
 import { setFlash } from '../utils/flash.js';
+import {
+  reconcileComponentUsage,
+  releaseComponentUsage,
+  reserveComponentUsage
+} from '../utils/stock.js';
 import { createHash, randomBytes } from 'crypto';
 
 const VALID_STATUSES = ['em_analise', 'aguardando_aprovacao', 'orcamento_aprovado', 'orcamento_recusado', 'em_reparo', 'concluido', 'entregue'];
@@ -154,91 +159,36 @@ const getPublicBaseUrl = req => {
 
 const getStoredComponentUsage = (manutencao = {}) => {
   if (Array.isArray(manutencao.componentesUsados)) {
-    const stored = manutencao.componentesUsados.map(item => ({
-      componente: String(item.componente?._id || item.componente),
-      quantidade: Math.max(1, Math.floor(Number(item.quantidade || 1)))
-    })).filter(item => item.componente && item.componente !== 'undefined');
+    const stored = manutencao.componentesUsados.map(item => {
+      const lotes = (item.lotes || []).map(lote => ({
+        loteId: String(lote.loteId?._id || lote.loteId || ''),
+        quantidade: Math.max(1, Math.floor(Number(lote.quantidade || 1))),
+        numeroLote: lote.numeroLote || '',
+        numeroNotaFiscal: lote.numeroNotaFiscal || '',
+        chaveAcesso: lote.chaveAcesso || '',
+        dataNotaFiscal: lote.dataNotaFiscal || null,
+        fornecedor: lote.fornecedor || '',
+        origem: lote.origem || ''
+      })).filter(lote => lote.loteId);
+      const quantidade = Math.max(1, Math.floor(Number(item.quantidade || 1)));
+      const quantidadeAlocada = lotes.reduce((total, lote) => total + lote.quantidade, 0);
+      return {
+        componente: String(item.componente?._id || item.componente),
+        quantidade,
+        lotes,
+        quantidadeSemRastreabilidade: Math.max(0, quantidade - quantidadeAlocada)
+      };
+    }).filter(item => item.componente && item.componente !== 'undefined');
     if (stored.length || manutencao.estoqueBaixado === false) return stored;
   }
 
   return normalizeComponentIds(manutencao.componentes || []).map(id => ({ componente: id, quantidade: 1 }));
 };
 
-const getUsageStockDiff = (previousUsage = [], nextUsage = []) => {
-  const previousMap = new Map(previousUsage.map(item => [item.componente, item.quantidade]));
-  const nextMap = new Map(nextUsage.map(item => [item.componente, item.quantidade]));
-  const differences = [];
-
-  for (const [id, quantity] of nextMap) {
-    const difference = quantity - (previousMap.get(id) || 0);
-    if (difference !== 0) differences.push({ componente: id, quantidade: difference });
-  }
-  for (const [id, quantity] of previousMap) {
-    if (!nextMap.has(id)) differences.push({ componente: id, quantidade: -quantity });
-  }
-
-  return differences;
-};
-
 const stockError = (message) => {
   const error = new Error(message);
   error.name = 'StockError';
   return error;
-};
-
-const reserveComponentUsage = async (usage = []) => {
-  const reserved = [];
-
-  for (const item of usage) {
-    const component = await Componente.findById(item.componente).select('nome quantidadeDisponivel').lean();
-    if (!component) {
-      await releaseComponentUsage(reserved);
-      throw stockError('Um dos componentes selecionados não foi encontrado. Atualize a página e tente novamente.');
-    }
-
-    const result = await Componente.updateOne(
-      { _id: item.componente, quantidadeDisponivel: { $gte: item.quantidade } },
-      { $inc: { quantidadeDisponivel: -item.quantidade } }
-    );
-
-    if (!result.modifiedCount) {
-      await releaseComponentUsage(reserved);
-      throw stockError(`Não há estoque suficiente para ${component.nome}. Disponível: ${component.quantidadeDisponivel || 0}; solicitado: ${item.quantidade}.`);
-    }
-
-    reserved.push(item);
-  }
-};
-
-const releaseComponentUsage = async (usage = []) => {
-  for (const item of usage) {
-    await Componente.updateOne(
-      { _id: item.componente },
-      { $inc: { quantidadeDisponivel: item.quantidade } }
-    );
-  }
-};
-
-const adjustStockForUsageDiff = async (differences = []) => {
-  const reserved = [];
-  const additions = differences.filter(item => item.quantidade > 0);
-  const returns = differences.filter(item => item.quantidade < 0);
-
-  try {
-    for (const item of additions) {
-      await reserveComponentUsage([{ componente: item.componente, quantidade: item.quantidade }]);
-      reserved.push(item);
-    }
-  } catch (error) {
-    await releaseComponentUsage(reserved);
-    throw error;
-  }
-
-  for (const item of returns) {
-    await releaseComponentUsage([{ componente: item.componente, quantidade: Math.abs(item.quantidade) }]);
-  }
-
-  return reserved;
 };
 
 const getWhatsAppNumber = (phone = '') => {
@@ -674,6 +624,8 @@ export const formEdit = async (req, res) => {
 
 export const update = async (req, res) => {
   let currentStatus = 'em_analise';
+  let adjustedUsage = null;
+  let stockWasDeducted = false;
   try {
     const manutencaoAtual = await Manutencao.findById(req.params.id).lean();
     if (!manutencaoAtual) return res.status(404).send('Manutenção não encontrada');
@@ -763,16 +715,14 @@ export const update = async (req, res) => {
     const nextUsage = itensOrcamento.map(item => ({ componente: String(item.componente), quantidade: item.quantidade }));
     const shouldDeductStock = ['em_reparo', 'concluido', 'entregue'].includes(update.status);
     const legacyStockWasDeducted = manutencaoAtual.estoqueBaixado === undefined;
-    const stockWasDeducted = manutencaoAtual.estoqueBaixado === true || legacyStockWasDeducted;
-    const stockDiff = shouldDeductStock && stockWasDeducted
-      ? getUsageStockDiff(previousUsage, nextUsage)
-      : shouldDeductStock
-        ? nextUsage
-        : [];
-
-    if (stockDiff.length) await adjustStockForUsageDiff(stockDiff);
+    stockWasDeducted = manutencaoAtual.estoqueBaixado === true || legacyStockWasDeducted;
+    if (shouldDeductStock) {
+      adjustedUsage = stockWasDeducted
+        ? await reconcileComponentUsage(previousUsage, nextUsage)
+        : await reserveComponentUsage(nextUsage);
+    }
     update.componentesUsados = shouldDeductStock
-      ? nextUsage.map(item => ({ componente: item.componente, quantidade: item.quantidade }))
+      ? adjustedUsage
       : manutencaoAtual.componentesUsados || [];
     update.estoqueBaixado = shouldDeductStock || stockWasDeducted;
     try {
@@ -785,7 +735,13 @@ export const update = async (req, res) => {
         : { $set: update, $push: { historico: maintenanceHistory(historyType, historyDescription, req) } };
       await Manutencao.findByIdAndUpdate(req.params.id, operation, { runValidators: true });
     } catch (error) {
-      if (stockDiff.length) await adjustStockForUsageDiff(stockDiff.map(item => ({ ...item, quantidade: -item.quantidade })));
+      if (adjustedUsage) {
+        if (stockWasDeducted) {
+          await reconcileComponentUsage(adjustedUsage, previousUsage);
+        } else {
+          await releaseComponentUsage(adjustedUsage);
+        }
+      }
       throw error;
     }
     setFlash(req, 'success', invalidatesApproval

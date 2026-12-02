@@ -11,6 +11,7 @@
     </div>
     <div class="d-flex gap-2 align-items-start page-actions">
       <a href="/componentes" class="btn btn-outline-secondary">Voltar</a>
+      <a href="/componentes/<%= componente._id %>/entradas/nova" class="btn btn-success">Registrar entrada</a>
       <a href="/componentes/<%= componente._id %>/editar" class="btn btn-primary">Editar</a>
     </div>
   </div>
@@ -50,6 +51,58 @@
       </section>
     </div>
   </div>
+
+  <section class="content-card mt-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+      <div>
+        <h2 class="h5 mb-1">Entradas e lotes</h2>
+        <p class="text-secondary mb-0">O saldo antigo é identificado como sem rastreabilidade quando não há dados fiscais registrados.</p>
+      </div>
+      <a href="/componentes/<%= componente._id %>/entradas/nova" class="btn btn-outline-primary align-self-start">Adicionar entrada</a>
+    </div>
+    <% const lotes = [...(componente.lotes || [])].sort(function(a, b) { return new Date(b.dataEntrada || 0) - new Date(a.dataEntrada || 0); }); %>
+    <% if (lotes.length) { %>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Entrada</th>
+              <th>Lote</th>
+              <th>Nota fiscal</th>
+              <th>Fornecedor</th>
+              <th>Saldo</th>
+              <th>Custo unitário</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% lotes.forEach(function(lote) { %>
+              <tr>
+                <td><%= lote.dataEntrada ? new Date(lote.dataEntrada).toLocaleDateString('pt-BR') : '-' %></td>
+                <td><%= lote.numeroLote || (['saldo_legado', 'saldo_inicial'].includes(lote.origem) ? 'Saldo sem rastreabilidade' : lote.origem === 'devolucao_sem_rastreio' ? 'Devolução sem rastreabilidade' : 'Não informado') %></td>
+                <td>
+                  <% if (lote.numeroNotaFiscal) { %>
+                    NF <%= lote.numeroNotaFiscal %>
+                  <% } else if (lote.chaveAcesso) { %>
+                    Chave <%= lote.chaveAcesso %>
+                  <% } else { %>
+                    <span class="text-secondary">Sem NF</span>
+                  <% } %>
+                  <% if (lote.dataNotaFiscal) { %>
+                    <small class="d-block text-secondary">Emitida em <%= new Date(lote.dataNotaFiscal).toLocaleDateString('pt-BR') %></small>
+                  <% } %>
+                </td>
+                <td><%= lote.fornecedor || '-' %></td>
+                <td><%= Number(lote.quantidadeDisponivel || 0) %> / <%= Number(lote.quantidadeEntrada || 0) %></td>
+                <td>R$ <%= Number(lote.precoUnitario || 0).toFixed(2) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">Nenhuma entrada registrada para este componente.</div>
+    <% } %>
+  </section>
 </div>
 
 <%- include('../partials/footer') %>

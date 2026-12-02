@@ -150,6 +150,39 @@
                       <% } %>
                 </section>
 
+                <% if (['em_reparo', 'concluido', 'entregue'].includes(manutencao.status) && manutencao.componentesUsados?.length) { %>
+                  <section class="content-card form-card mb-3">
+                    <h2 class="h5 mb-2">Rastreabilidade das peças</h2>
+                    <p class="form-text mb-3">Origem dos componentes baixados do estoque para esta OS.</p>
+                    <% manutencao.componentesUsados.forEach(function(uso) { %>
+                      <% const allocations = uso.lotes || []; %>
+                      <% const allocatedQuantity = allocations.reduce(function(total, lote) { return total + Number(lote.quantidade || 0); }, 0); %>
+                      <% const untrackedQuantity = Math.max(Number(uso.quantidadeSemRastreabilidade || 0), Number(uso.quantidade || 0) - allocatedQuantity); %>
+                      <div class="border-top py-2">
+                        <strong><%= uso.componente?.nome || 'Componente removido' %></strong>
+                        <span class="text-secondary"> · <%= Number(uso.quantidade || 0) %> un.</span>
+                        <% if (allocations.length) { %>
+                          <% allocations.forEach(function(lote) { %>
+                            <div class="small text-secondary ms-2 mt-1">
+                              <%= Number(lote.quantidade || 0) %> un.
+                              <% if (lote.numeroLote) { %> · Lote <%= lote.numeroLote %><% } %>
+                              <% if (lote.numeroNotaFiscal) { %> · NF <%= lote.numeroNotaFiscal %><% } %>
+                              <% if (lote.chaveAcesso) { %> · Chave <%= lote.chaveAcesso %><% } %>
+                              <% if (lote.fornecedor) { %> · <%= lote.fornecedor %><% } %>
+                              <% if (!lote.numeroNotaFiscal && !lote.chaveAcesso) { %> · Sem NF registrada<% } %>
+                            </div>
+                          <% }) %>
+                        <% } %>
+                        <% if (untrackedQuantity > 0) { %>
+                          <div class="small text-warning-emphasis ms-2 mt-1">
+                            <%= untrackedQuantity %> un. sem rastreabilidade fiscal (registro anterior à implantação do controle).
+                          </div>
+                        <% } %>
+                      </div>
+                    <% }) %>
+                  </section>
+                <% } %>
+
                 <section class="content-card form-card">
                   <div class="info-label">Valor total</div>
                   <div class="metric-value">R$ <%= Number(manutencao.valorTotal || 0).toFixed(2) %>
