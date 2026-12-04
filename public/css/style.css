@@ -1574,3 +1574,114 @@ html[data-contrast="high"] body :focus-visible {
    border-radius: 50%;
    background: var(--app-primary);
  }
+
+/* Identidade visual AssistTech: oficina organizada, precisão técnica e confiança. */
+:root {
+  --app-bg: #f2f5f3;
+  --app-text: #172b2b;
+  --app-muted: #647775;
+  --app-border: #dce5e1;
+  --app-primary: #087e78;
+  --app-primary-dark: #06645f;
+  --app-success: #16805d;
+  --app-warning: #bd7410;
+  --app-danger: #b64040;
+  --app-card: #fff;
+}
+
+body {
+  background-image: radial-gradient(#c9d7d1 0.65px, transparent 0.65px);
+  background-size: 18px 18px;
+}
+
+.app-navbar {
+  background: rgba(255, 255, 255, .96);
+  border-bottom-color: #d6e2dc;
+  box-shadow: 0 4px 18px rgba(23, 55, 49, .06);
+}
+
+.navbar-brand { color: #075d59 !important; }
+.brand-mark, .auth-intro-mark {
+  background: linear-gradient(145deg, #0b948b, #075d59);
+  border-radius: 8px;
+  box-shadow: 0 5px 12px rgba(8, 126, 120, .24);
+}
+
+.nav-link:hover, .nav-link.active {
+  color: #075d59;
+  background: #e8f4f0;
+}
+
+.app-shell { padding-top: 30px; }
+.hero-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(118deg, #123b3a 0%, #087e78 72%, #15958a 100%);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(15, 74, 67, .17);
+}
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  right: -72px;
+  top: -115px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(255,255,255,.045), 0 0 0 58px rgba(255,255,255,.035);
+  pointer-events: none;
+}
+.hero-panel > * { position: relative; z-index: 1; }
+.page-eyebrow { color: #087e78; }
+.metric-card, .action-card, .content-card {
+  border-color: #dce5e1;
+  border-radius: 11px;
+  box-shadow: 0 4px 16px rgba(23, 55, 49, .045);
+}
+.metric-card { border-top: 3px solid #b7d8d0; }
+.metric-card:hover, .action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(23, 55, 49, .09);
+}
+.metric-value { color: #123b3a; }
+.action-card { position: relative; padding-top: 27px; }
+.action-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  width: 34px;
+  height: 3px;
+  background: #e0a43c;
+  border-radius: 0 0 3px 3px;
+}
+.content-card .card-header { background: #fbfdfc; }
+.table th { background: #f5f8f6; }
+.status-repair { color: #075b6d; background: #d9f0f2; }
+.accessibility-trigger { color: #087e78; background: #e8f4f0; border-color: #cfe5dc; }
+.accessibility-trigger:hover { background: #d9eee7; box-shadow: 0 4px 12px rgba(8, 126, 120, .16); }
+.btn-primary {
+  --bs-btn-bg: #087e78;
+  --bs-btn-border-color: #087e78;
+  --bs-btn-hover-bg: #06645f;
+  --bs-btn-hover-border-color: #06645f;
+  --bs-btn-active-bg: #06645f;
+  box-shadow: 0 4px 10px rgba(8, 126, 120, .16);
+}
+.btn-outline-primary {
+  --bs-btn-color: #087e78;
+  --bs-btn-border-color: #98c9bc;
+  --bs-btn-hover-bg: #087e78;
+  --bs-btn-hover-border-color: #087e78;
+  --bs-btn-active-bg: #06645f;
+}
+.form-control:focus, .form-select:focus {
+  border-color: #48a69b;
+  box-shadow: 0 0 0 .22rem rgba(8, 126, 120, .14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
