@@ -1575,111 +1575,134 @@ html[data-contrast="high"] body :focus-visible {
    background: var(--app-primary);
  }
 
-/* Identidade visual AssistTech: oficina organizada, precisão técnica e confiança. */
+/* Refinamento visual AssistTech: azul técnico, leitura clara e foco na operação. */
 :root {
-  --app-bg: #f2f5f3;
-  --app-text: #172b2b;
-  --app-muted: #647775;
-  --app-border: #dce5e1;
-  --app-primary: #087e78;
-  --app-primary-dark: #06645f;
-  --app-success: #16805d;
-  --app-warning: #bd7410;
-  --app-danger: #b64040;
+  --app-bg: #f3f6fb;
+  --app-text: #18233a;
+  --app-muted: #68758d;
+  --app-border: #dfe6f0;
+  --app-primary: #2d59d9;
+  --app-primary-dark: #2046b8;
+  --app-success: #0f8f62;
+  --app-warning: #c87b00;
+  --app-danger: #c43b3b;
   --app-card: #fff;
 }
 
 body {
-  background-image: radial-gradient(#c9d7d1 0.65px, transparent 0.65px);
-  background-size: 18px 18px;
+  background-image: linear-gradient(180deg, #f7f9fd 0, #f1f5fb 340px, #f3f6fb 100%);
 }
 
 .app-navbar {
+  min-height: 76px;
   background: rgba(255, 255, 255, .96);
-  border-bottom-color: #d6e2dc;
-  box-shadow: 0 4px 18px rgba(23, 55, 49, .06);
+  border-bottom-color: #e1e7f0;
+  box-shadow: 0 4px 20px rgba(24, 45, 84, .055);
 }
 
-.navbar-brand { color: #075d59 !important; }
+.navbar-brand { color: #2046b8 !important; font-size: 1.12rem; }
 .brand-mark, .auth-intro-mark {
-  background: linear-gradient(145deg, #0b948b, #075d59);
-  border-radius: 8px;
-  box-shadow: 0 5px 12px rgba(8, 126, 120, .24);
+  background: linear-gradient(145deg, #3975ed, #214bbd);
+  border-radius: 9px;
+  box-shadow: 0 6px 14px rgba(45, 89, 217, .24);
 }
+.nav-link { padding: .58rem .8rem !important; }
+.nav-link:hover, .nav-link.active { color: #2046b8; background: #edf2ff; }
+.nav-link.active { box-shadow: inset 0 -2px #2d59d9; border-radius: 8px 8px 4px 4px; }
+.app-shell { padding-top: 32px; }
 
-.nav-link:hover, .nav-link.active {
-  color: #075d59;
-  background: #e8f4f0;
-}
-
-.app-shell { padding-top: 30px; }
+.page-heading { margin-bottom: 24px; }
 .hero-panel {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(118deg, #123b3a 0%, #087e78 72%, #15958a 100%);
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: 12px;
-  box-shadow: 0 16px 36px rgba(15, 74, 67, .17);
+  padding: clamp(30px, 4vw, 46px);
+  background: linear-gradient(112deg, #183b85 0%, #2d59d9 68%, #3e83e8 100%);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 18px;
+  box-shadow: 0 18px 42px rgba(32, 70, 184, .2);
 }
 .hero-panel::after {
   content: "";
   position: absolute;
-  width: 260px;
-  height: 260px;
-  right: -72px;
-  top: -115px;
-  border: 1px solid rgba(255,255,255,.18);
+  width: 290px;
+  height: 290px;
+  right: -80px;
+  top: -145px;
+  border: 1px solid rgba(255,255,255,.2);
   border-radius: 50%;
-  box-shadow: 0 0 0 28px rgba(255,255,255,.045), 0 0 0 58px rgba(255,255,255,.035);
+  box-shadow: 0 0 0 30px rgba(255,255,255,.05), 0 0 0 64px rgba(255,255,255,.035);
   pointer-events: none;
 }
 .hero-panel > * { position: relative; z-index: 1; }
-.page-eyebrow { color: #087e78; }
-.metric-card, .action-card, .content-card {
-  border-color: #dce5e1;
-  border-radius: 11px;
-  box-shadow: 0 4px 16px rgba(23, 55, 49, .045);
+.hero-panel .page-eyebrow { color: #d4e2ff; }
+.hero-panel .page-title { max-width: 760px; font-size: clamp(1.8rem, 3.4vw, 2.65rem); }
+.hero-action {
+  flex: 0 0 auto;
+  padding: .75rem 1.1rem;
+  color: #214bbd;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 7px 18px rgba(10, 26, 67, .18);
 }
-.metric-card { border-top: 3px solid #b7d8d0; }
+.hero-action:hover, .hero-action:focus { color: #183b85; background: #f0f4ff; }
+.metric-grid { gap: 14px; }
+.metric-card, .action-card, .content-card {
+  border-color: #e0e7f1;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(30, 50, 88, .05);
+}
+.metric-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 112px;
+  padding: 19px 20px;
+  border-top: 3px solid #c9d8ff;
+}
+.metric-value { color: #1b376f; font-variant-numeric: tabular-nums; }
+.metric-label { line-height: 1.4; }
+.action-card { padding: 24px; }
+.action-card h3 { color: #203252; }
+.action-card p { line-height: 1.55; }
 .metric-card:hover, .action-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(23, 55, 49, .09);
+  box-shadow: 0 12px 28px rgba(30, 50, 88, .1);
 }
-.metric-value { color: #123b3a; }
-.action-card { position: relative; padding-top: 27px; }
-.action-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 24px;
-  width: 34px;
-  height: 3px;
-  background: #e0a43c;
-  border-radius: 0 0 3px 3px;
-}
-.content-card .card-header { background: #fbfdfc; }
-.table th { background: #f5f8f6; }
-.status-repair { color: #075b6d; background: #d9f0f2; }
-.accessibility-trigger { color: #087e78; background: #e8f4f0; border-color: #cfe5dc; }
-.accessibility-trigger:hover { background: #d9eee7; box-shadow: 0 4px 12px rgba(8, 126, 120, .16); }
+.content-card .card-header { background: #fbfcff; }
+.table th { background: #f6f8fc; }
+.table tbody tr:hover { --bs-table-hover-bg: #f4f7ff; }
+.status-badge { min-width: 96px; }
+.accessibility-trigger { color: #2d59d9; background: #edf2ff; border-color: #dce6ff; }
+.accessibility-trigger:hover { background: #e0e9ff; box-shadow: 0 4px 12px rgba(45, 89, 217, .18); }
 .btn-primary {
-  --bs-btn-bg: #087e78;
-  --bs-btn-border-color: #087e78;
-  --bs-btn-hover-bg: #06645f;
-  --bs-btn-hover-border-color: #06645f;
-  --bs-btn-active-bg: #06645f;
-  box-shadow: 0 4px 10px rgba(8, 126, 120, .16);
+  --bs-btn-bg: #2d59d9;
+  --bs-btn-border-color: #2d59d9;
+  --bs-btn-hover-bg: #2046b8;
+  --bs-btn-hover-border-color: #2046b8;
+  --bs-btn-active-bg: #2046b8;
+  box-shadow: 0 5px 12px rgba(45, 89, 217, .18);
 }
 .btn-outline-primary {
-  --bs-btn-color: #087e78;
-  --bs-btn-border-color: #98c9bc;
-  --bs-btn-hover-bg: #087e78;
-  --bs-btn-hover-border-color: #087e78;
-  --bs-btn-active-bg: #06645f;
+  --bs-btn-color: #2d59d9;
+  --bs-btn-border-color: #bdcafa;
+  --bs-btn-hover-bg: #2d59d9;
+  --bs-btn-hover-border-color: #2d59d9;
+  --bs-btn-active-bg: #2046b8;
 }
 .form-control:focus, .form-select:focus {
-  border-color: #48a69b;
-  box-shadow: 0 0 0 .22rem rgba(8, 126, 120, .14);
+  border-color: #6689ee;
+  box-shadow: 0 0 0 .24rem rgba(45, 89, 217, .14);
+}
+.filter-card { border-radius: 14px; }
+.form-card { border-radius: 16px; }
+.os-form-section { background: #fcfdff; }
+.pagination-nav { border-top-color: #e3e9f2; }
+.app-footer { background: rgba(255,255,255,.86); }
+
+@media (max-width: 767.98px) {
+  .app-navbar { min-height: 66px; }
+  .nav-link.active { box-shadow: none; }
+  .hero-panel { border-radius: 14px; }
+  .hero-action { align-self: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {

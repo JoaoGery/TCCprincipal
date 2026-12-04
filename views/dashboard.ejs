@@ -1,14 +1,19 @@
-<%- include('partials/header', { title: 'Dashboard | AssiTech' }) %>
+<%- include('partials/header', { title: 'Painel operacional | AssistTech' }) %>
 
   <div class="container">
     <%- include('partials/flash') %>
       <section class="hero-panel page-heading">
-        <div class="page-eyebrow">Painel operacional</div>
-        <h1 class="page-title">Sistema de Assistência Técnica</h1>
-        <p class="page-subtitle">Controle clientes, ordens de manutenção e estoque de componentes.</p>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-4">
+          <div>
+            <div class="page-eyebrow">Painel operacional</div>
+            <h1 class="page-title">Visão geral da assistência</h1>
+            <p class="page-subtitle">Acompanhe atendimentos, reparos e disponibilidade de peças em um só lugar.</p>
+          </div>
+          <a href="/manutencoes/novo" class="btn btn-light hero-action">+ Abrir nova OS</a>
+        </div>
       </section>
 
-      <section class="metric-grid mb-4" aria-label="Indicadores do sistema">
+      <section class="metric-grid mb-4" aria-label="Resumo da operação">
         <div class="metric-card">
           <div class="metric-value">
             <%= totalClientes || 0 %>
