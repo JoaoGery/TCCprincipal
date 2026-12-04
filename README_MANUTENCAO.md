@@ -79,8 +79,9 @@ Cada componente possui nome, categoria, quantidade disponível, preço unitário
 - Quantidade e preço unitário não podem ser negativos.
 - Alerta visual para estoque igual ou inferior a cinco unidades.
 - Componente vinculado a uma ordem de serviço não pode ser excluído.
-- Entradas de estoque separadas por lote, com fornecedor, custo, número e data da nota fiscal e chave de acesso da NF-e.
-- O saldo inicial ou antigo sem dados fiscais é identificado como sem rastreabilidade; novas compras devem ser registradas em “Registrar entrada”.
+- Dados da compra inicial e da nota fiscal ficam no próprio formulário de cadastro do componente; novas compras usam o mesmo formulário de entrada de estoque.
+- Cada entrada mantém seu próprio lote, fornecedor, custo, número e data da nota fiscal e chave de acesso da NF-e.
+- O saldo inicial ou antigo sem dados fiscais é identificado como sem rastreabilidade.
 - O arquivo PDF/XML da nota não é armazenado pelo sistema; são guardados os dados de identificação da nota.
 
 ### Ordens de serviço

@@ -58,7 +58,6 @@
         <h2 class="h5 mb-1">Entradas e lotes</h2>
         <p class="text-secondary mb-0">O saldo antigo é identificado como sem rastreabilidade quando não há dados fiscais registrados.</p>
       </div>
-      <a href="/componentes/<%= componente._id %>/entradas/nova" class="btn btn-outline-primary align-self-start">Adicionar entrada</a>
     </div>
     <% const lotes = [...(componente.lotes || [])].sort(function(a, b) { return new Date(b.dataEntrada || 0) - new Date(a.dataEntrada || 0); }); %>
     <% if (lotes.length) { %>

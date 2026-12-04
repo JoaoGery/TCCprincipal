@@ -1,11 +1,12 @@
-<%- include('../partials/header', { title: (componente._id ? 'Editar componente' : 'Adicionar componente') + ' | AssistTech' }) %>
+<% const isStockEntry = typeof entradaMode !== 'undefined' && entradaMode; %>
+<%- include('../partials/header', { title: (isStockEntry ? 'Registrar entrada' : componente._id ? 'Editar componente' : 'Adicionar componente') + ' | AssistTech' }) %>
 
 <div class="container">
   <div class="d-flex flex-column flex-md-row justify-content-between gap-3 page-heading">
     <div>
       <div class="page-eyebrow">Estoque</div>
-      <h1 class="page-title"><%= componente._id ? 'Editar componente' : 'Adicionar componente' %></h1>
-      <p class="page-subtitle">Mantenha o catálogo de peças pronto para ser usado nas ordens de serviço.</p>
+      <h1 class="page-title"><%= isStockEntry ? 'Registrar entrada de componente' : componente._id ? 'Editar componente' : 'Adicionar componente' %></h1>
+      <p class="page-subtitle"><%= isStockEntry ? 'Informe a quantidade recebida e os dados da compra e da nota fiscal.' : 'Cadastre a peça e, se disponível, informe os dados da compra e da nota fiscal junto com o estoque inicial.' %></p>
     </div>
     <div class="d-flex gap-2 align-items-start page-actions">
       <a href="/componentes" class="btn btn-outline-secondary">Voltar</a>
@@ -17,7 +18,15 @@
       <div class="alert alert-danger"><%= error %></div>
     <% } %>
 
-    <form method="post" action="<%= componente._id ? '/componentes/' + componente._id + '/atualizar' : '/componentes' %>" class="row g-3">
+    <form method="post" action="<%= isStockEntry ? '/componentes/' + componente._id + '/entradas' : componente._id ? '/componentes/' + componente._id + '/atualizar' : '/componentes' %>" class="row g-3">
+      <% if (isStockEntry) { %>
+        <div class="col-12">
+          <div class="alert alert-light border mb-0">
+            <strong><%= componente.nome %></strong> · <%= componente.categoria %>
+            <span class="text-secondary">· Estoque atual: <%= componente.quantidadeDisponivel %> un.</span>
+          </div>
+        </div>
+      <% } else { %>
       <div class="col-md-6">
         <label class="form-label" for="nome">Nome do componente</label>
         <input id="nome" type="text" class="form-control" name="nome" value="<%= componente.nome || '' %>" required>
@@ -32,31 +41,79 @@
           <% }) %>
         </select>
       </div>
+      <% } %>
 
       <div class="col-md-6">
-        <label class="form-label" for="quantidadeDisponivel"><%= componente._id ? 'Quantidade disponível' : 'Estoque inicial' %></label>
-        <input id="quantidadeDisponivel" type="number" class="form-control" name="quantidadeDisponivel" value="<%= componente.quantidadeDisponivel || 0 %>" min="0" step="1" <%= componente._id ? 'disabled' : 'required' %>>
-        <div class="form-text"><%= componente._id ? 'O saldo é alterado por novas entradas e pelo consumo nas ordens de serviço.' : 'O estoque inicial será identificado como saldo sem nota fiscal. Registre novas compras em Entradas de estoque.' %></div>
+        <label class="form-label" for="<%= isStockEntry ? 'quantidade' : 'quantidadeDisponivel' %>"><%= isStockEntry ? 'Quantidade recebida' : componente._id ? 'Quantidade disponível' : 'Estoque inicial' %></label>
+        <input id="<%= isStockEntry ? 'quantidade' : 'quantidadeDisponivel' %>" type="number" class="form-control" name="<%= isStockEntry ? 'quantidade' : 'quantidadeDisponivel' %>" value="<%= isStockEntry ? (entrada.quantidade || '') : (componente.quantidadeDisponivel || 0) %>" min="<%= isStockEntry ? 1 : 0 %>" step="1" <%= componente._id && !isStockEntry ? 'disabled' : 'required' %>>
+        <% if (componente._id && !isStockEntry) { %>
+          <div class="form-text">O saldo é alterado pelas entradas de compra e pelo consumo nas ordens de serviço.</div>
+        <% } %>
       </div>
 
       <div class="col-md-6">
-        <label class="form-label" for="precoUnitario">Preço unitário (R$)</label>
-        <input id="precoUnitario" type="number" class="form-control" name="precoUnitario" value="<%= componente.precoUnitario || 0 %>" step="0.01" min="0" required>
+        <label class="form-label" for="<%= isStockEntry ? 'custoUnitario' : 'precoUnitario' %>"><%= isStockEntry ? 'Custo unitário (R$)' : 'Preço unitário de venda (R$)' %></label>
+        <input id="<%= isStockEntry ? 'custoUnitario' : 'precoUnitario' %>" type="number" class="form-control" name="<%= isStockEntry ? 'custoUnitario' : 'precoUnitario' %>" value="<%= isStockEntry ? (entrada.precoUnitario ?? componente.precoUnitario ?? 0) : (componente.precoUnitario || 0) %>" step="0.01" min="0" required>
+        <% if (isStockEntry) { %>
+          <div class="form-text">Custo de compra por unidade.</div>
+        <% } %>
       </div>
 
-      <div class="col-12">
-        <label class="form-label" for="fornecedor">Fornecedor</label>
-        <input id="fornecedor" type="text" class="form-control" name="fornecedor" value="<%= componente.fornecedor || '' %>">
-      </div>
+      <% if (!componente._id && !isStockEntry) { %>
+        <div class="col-md-6">
+          <label class="form-label" for="custoUnitario">Custo unitário do estoque inicial (R$)</label>
+          <input id="custoUnitario" type="number" class="form-control" name="custoUnitario" value="<%= entrada.precoUnitario ?? componente.precoUnitario ?? 0 %>" step="0.01" min="0" required>
+        </div>
+      <% } %>
 
-      <div class="col-12">
-        <label class="form-label" for="descricao">Descrição</label>
-        <textarea id="descricao" class="form-control" name="descricao" rows="3"><%= componente.descricao || '' %></textarea>
-      </div>
+      <% if (!isStockEntry) { %>
+        <div class="col-12">
+          <label class="form-label" for="fornecedor">Fornecedor</label>
+          <input id="fornecedor" type="text" class="form-control" name="fornecedor" value="<%= componente.fornecedor || '' %>">
+        </div>
+      <% } else { %>
+        <div class="col-12">
+          <label class="form-label" for="fornecedor">Fornecedor desta entrada</label>
+          <input id="fornecedor" type="text" class="form-control" name="fornecedor" value="<%= entrada.fornecedor || componente.fornecedor || '' %>">
+        </div>
+      <% } %>
+
+      <% if (!componente._id || isStockEntry) { %>
+        <div class="col-12">
+          <h2 class="h5 mb-0">Dados da compra e da nota fiscal</h2>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="numeroLote">Lote do fabricante</label>
+          <input id="numeroLote" type="text" class="form-control" name="numeroLote" value="<%= entrada.numeroLote || '' %>">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="numeroNotaFiscal">Número da nota fiscal</label>
+          <input id="numeroNotaFiscal" type="text" class="form-control" name="numeroNotaFiscal" value="<%= entrada.numeroNotaFiscal || '' %>" maxlength="40">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="dataNotaFiscal">Data de emissão da nota</label>
+          <input id="dataNotaFiscal" type="date" class="form-control" name="dataNotaFiscal" value="<%= entrada.dataNotaFiscal || '' %>">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label" for="chaveAcesso">Chave de acesso da NF-e</label>
+          <input id="chaveAcesso" type="text" class="form-control" name="chaveAcesso" value="<%= entrada.chaveAcesso || '' %>" inputmode="numeric" maxlength="44">
+          <div class="form-text">Opcional; quando informada, deve conter os 44 dígitos da chave.</div>
+        </div>
+      <% } %>
+
+      <% if (!isStockEntry) { %>
+        <div class="col-12">
+          <label class="form-label" for="descricao">Descrição</label>
+          <textarea id="descricao" class="form-control" name="descricao" rows="3"><%= componente.descricao || '' %></textarea>
+        </div>
+      <% } %>
 
       <div class="col-12 form-actions">
-        <a href="/componentes" class="btn btn-outline-secondary">Cancelar</a>
-        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="<%= isStockEntry ? '/componentes/' + componente._id : '/componentes' %>" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><%= isStockEntry ? 'Registrar entrada' : componente._id ? 'Salvar alterações' : 'Adicionar componente' %></button>
       </div>
     </form>
   </div>
