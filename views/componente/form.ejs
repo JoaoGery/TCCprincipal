@@ -8,9 +8,11 @@
       <h1 class="page-title"><%= isStockEntry ? 'Registrar entrada de componente' : componente._id ? 'Editar componente' : 'Adicionar componente' %></h1>
       <p class="page-subtitle"><%= isStockEntry ? 'Informe a quantidade recebida e os dados da compra e da nota fiscal.' : 'Cadastre a peça e, se disponível, informe os dados da compra e da nota fiscal junto com o estoque inicial.' %></p>
     </div>
-    <div class="d-flex gap-2 align-items-start page-actions">
-      <a href="/componentes" class="btn btn-outline-secondary">Voltar</a>
-    </div>
+    <% if (isStockEntry) { %>
+      <div class="d-flex gap-2 align-items-start page-actions">
+        <a href="/componentes" class="btn btn-outline-secondary">Voltar ao estoque</a>
+      </div>
+    <% } %>
   </div>
 
   <div class="content-card form-card">
