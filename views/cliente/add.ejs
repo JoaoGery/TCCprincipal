@@ -20,6 +20,10 @@
         <% } %>
 
           <form action="/cliente/add" method="POST" class="row g-3">
+            <div class="col-12 form-section-heading">
+              <h2>Identificação e contato</h2>
+              <p>Dados usados no atendimento e na comunicação com o cliente.</p>
+            </div>
             <div class="col-md-6">
               <label for="nome" class="form-label">Nome</label>
               <input type="text" class="form-control" id="nome" name="nome" required value="<%= cliente.nome || '' %>">
@@ -38,6 +42,10 @@
               <label for="telefone" class="form-label">Telefone</label>
               <input type="tel" class="form-control" id="telefone" name="telefone" required
                 value="<%= cliente.telefone || '' %>">
+            </div>
+            <div class="col-12 form-section-heading form-section-heading-spaced">
+              <h2>Endereço</h2>
+              <p>Informações opcionais para completar o cadastro.</p>
             </div>
             <div class="col-12">
               <label for="endereco" class="form-label">Endereço</label>

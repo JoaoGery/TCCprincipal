@@ -28,7 +28,7 @@
                     <%= manutencao.modeloComputador || '' %> para <%= manutencao.cliente?.nome || 'cliente removido' %>.
                 </p>
               </div>
-              <div class="d-flex gap-2 align-items-start page-actions">
+              <div class="d-flex gap-2 align-items-start page-actions os-page-actions">
                 <a href="/manutencoes" class="btn btn-outline-secondary">Voltar</a>
                 <button type="button" class="btn btn-outline-primary" data-print-os="company">Imprimir cópia da
                   empresa</button>
@@ -126,7 +126,7 @@
                 </section>
               </div>
 
-              <div class="col-lg-4">
+              <div class="col-lg-4 os-summary-column">
                 <section class="content-card form-card mb-3">
                   <h2 class="h5 mb-3">Peças do orçamento</h2>
                   <% if (componentesExibidos.length) { %>

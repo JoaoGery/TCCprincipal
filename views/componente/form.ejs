@@ -19,6 +19,10 @@
     <% } %>
 
     <form method="post" action="<%= isStockEntry ? '/componentes/' + componente._id + '/entradas' : componente._id ? '/componentes/' + componente._id + '/atualizar' : '/componentes' %>" class="row g-3">
+      <div class="col-12 form-section-heading">
+        <h2><%= isStockEntry ? 'Entrada no estoque' : 'Dados do componente' %></h2>
+        <p><%= isStockEntry ? 'Registre a compra para manter quantidade e origem das peças atualizadas.' : 'Organize identificação, preço e disponibilidade da peça.' %></p>
+      </div>
       <% if (isStockEntry) { %>
         <div class="col-12">
           <div class="alert alert-light border mb-0">
@@ -80,7 +84,10 @@
 
       <% if (!componente._id || isStockEntry) { %>
         <div class="col-12">
-          <h2 class="h5 mb-0">Dados da compra e da nota fiscal</h2>
+          <div class="form-section-heading form-section-heading-spaced">
+            <h2>Compra e nota fiscal</h2>
+            <p>Use estes dados para consultar a origem do estoque no futuro.</p>
+          </div>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="numeroLote">Lote do fabricante</label>
