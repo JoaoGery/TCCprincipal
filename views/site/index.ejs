@@ -4,94 +4,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>AssistTech</title>
+  <meta name="theme-color" content="#214bbd" />
+  <title>AssistTech | Gestão para assistência técnica</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="/css/style.css" rel="stylesheet">
-  <style>
-    body {
-      background: #f4f7fc;
-      color: #17243d;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    .hero {
-      background: linear-gradient(120deg, #183b85 0%, #2d59d9 68%, #3e83e8 100%);
-      color: #fff;
-      position: relative;
-      overflow: hidden;
-      padding: clamp(64px, 10vw, 116px) 0 88px;
-    }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      width: 380px;
-      height: 380px;
-      top: -190px;
-      right: max(4vw, calc((100vw - 1320px) / 2));
-      border: 1px solid rgba(255,255,255,.2);
-      border-radius: 50%;
-      box-shadow: 0 0 0 34px rgba(255,255,255,.05), 0 0 0 72px rgba(255,255,255,.035);
-      pointer-events: none;
-    }
-
-    .hero .container { position: relative; z-index: 1; }
-
-    .hero-kicker {
-      margin-bottom: 14px;
-      color: #c8d9ff;
-      font-size: .75rem;
-      font-weight: 800;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      max-width: 800px;
-      font-weight: 800;
-      letter-spacing: -.045em;
-      line-height: 1.08;
-    }
-
-    .hero p {
-      color: #dce8ff;
-      font-size: 1.08rem;
-      max-width: 680px;
-      line-height: 1.7;
-    }
-
-    .feature {
-      background: #fff;
-      border: 1px solid #e0e7f1;
-      border-radius: 16px;
-      padding: 30px;
-      height: 100%;
-      box-shadow: 0 8px 26px rgba(30, 50, 88, .06);
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-
-    .feature:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 34px rgba(30, 50, 88, .1);
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(255,255,255,.94);
-      border-bottom: 1px solid #e1e7f0;
-      backdrop-filter: blur(14px);
-    }
-  </style>
 </head>
 
-<body>
-  <nav class="topbar">
+<body class="site-page">
+  <nav class="topbar" aria-label="Navegação principal">
     <div class="container d-flex justify-content-between align-items-center py-3">
       <div class="brand-accessibility">
-        <a class="navbar-brand fw-bold text-decoration-none text-dark" href="/">AssistTech</a>
+        <a class="navbar-brand fw-bold text-decoration-none" href="/site">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          AssistTech
+        </a>
         <button class="accessibility-trigger" type="button" data-a11y-open aria-label="Abrir opções de acessibilidade"
           title="Acessibilidade" aria-haspopup="dialog" aria-controls="accessibility-dialog">
           <svg aria-hidden="true" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
@@ -103,50 +29,99 @@
           </svg>
         </button>
       </div>
-      <a class="btn btn-outline-primary btn-sm" href="/">Acessar sistema</a>
+      <a class="btn btn-outline-primary btn-sm" href="/">Acessar sistema <span aria-hidden="true">→</span></a>
     </div>
   </nav>
   <%- include('../partials/accessibility-modal') %>
 
-    <section class="hero">
-      <div class="container">
-        <div class="hero-kicker">Gestão para assistência técnica</div>
-        <h1>Assistência técnica com controle de ponta a ponta</h1>
-        <p class="mt-3 mb-4">
-          Sistema para cadastrar clientes, abrir ordens de serviço, acompanhar status de reparo e controlar componentes
-          em estoque.
-        </p>
-        <a class="btn btn-light" href="/">Abrir dashboard</a>
+  <main>
+    <section class="site-hero">
+      <div class="container site-hero-grid">
+        <div class="site-hero-copy">
+          <div class="site-kicker"><span aria-hidden="true"></span> Gestão para assistência técnica</div>
+          <h1>Mais controle em cada etapa do reparo.</h1>
+          <p>Organize clientes, ordens de serviço e estoque em um só lugar. Da entrada do equipamento até a entrega, tudo fica fácil de acompanhar.</p>
+          <div class="site-hero-actions">
+            <a class="btn btn-light btn-lg" href="/">Acessar o painel <span aria-hidden="true">→</span></a>
+            <span class="site-action-note">Seu trabalho, com mais clareza.</span>
+          </div>
+          <div class="site-trust-row">
+            <span><strong>01</strong> Atendimento organizado</span>
+            <span><strong>02</strong> Estoque acompanhado</span>
+          </div>
+        </div>
+
+        <div class="site-preview" aria-label="Prévia ilustrativa do painel AssistTech">
+          <div class="site-preview-top">
+            <div>
+              <span class="site-preview-overline">PAINEL OPERACIONAL</span>
+              <strong>Resumo da assistência</strong>
+            </div>
+            <span class="site-preview-mark" aria-hidden="true">A</span>
+          </div>
+          <div class="site-preview-stats">
+            <div><span>Ordens em andamento</span><strong>Atendimento</strong><i class="site-stat-line"></i></div>
+            <div><span>Peças e componentes</span><strong>Estoque</strong><i class="site-stat-line site-stat-line-short"></i></div>
+          </div>
+          <div class="site-preview-order">
+            <span class="site-order-icon" aria-hidden="true">OS</span>
+            <span><small>FLUXO DE SERVIÇO</small><strong>Entrada <b>›</b> Diagnóstico <b>›</b> Reparo</strong></span>
+            <span class="site-order-pulse" aria-hidden="true"></span>
+          </div>
+          <div class="site-preview-orbit site-preview-orbit-one" aria-hidden="true"></div>
+          <div class="site-preview-orbit site-preview-orbit-two" aria-hidden="true"></div>
+        </div>
       </div>
+      <div class="site-hero-decoration" aria-hidden="true"></div>
     </section>
 
-    <main class="container py-5">
-      <div class="row g-4">
-        <div class="col-md-4">
-          <div class="feature">
-            <h2 class="h5">Clientes</h2>
-            <p class="mb-0 text-secondary">Cadastro com contato, endereço e busca rápida por dados principais.</p>
+    <section class="site-features-section">
+      <div class="container">
+        <div class="site-section-heading">
+          <div>
+            <div class="page-eyebrow">Tudo conectado</div>
+            <h2>Uma rotina mais bem resolvida.</h2>
           </div>
+          <p>As informações importantes da assistência, organizadas para você agir com confiança.</p>
         </div>
 
-        <div class="col-md-4">
-          <div class="feature">
-            <h2 class="h5">Ordens de serviço</h2>
-            <p class="mb-0 text-secondary">Acompanhamento por status, diagnóstico técnico, valores e histórico de
-              entrada e saída.</p>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <article class="feature">
+              <span class="feature-icon feature-icon-blue" aria-hidden="true">01</span>
+              <h3>Clientes por perto</h3>
+              <p>Contatos, endereços e histórico reunidos para tornar cada atendimento mais simples.</p>
+              <span class="feature-link">Cadastro e consulta <span aria-hidden="true">↗</span></span>
+            </article>
           </div>
-        </div>
-
-        <div class="col-md-4">
-          <div class="feature">
-            <h2 class="h5">Estoque</h2>
-            <p class="mb-0 text-secondary">Controle de peças por categoria, quantidade disponível, fornecedor e preço
-              unitário.</p>
+          <div class="col-md-4">
+            <article class="feature">
+              <span class="feature-icon feature-icon-teal" aria-hidden="true">02</span>
+              <h3>Ordens em movimento</h3>
+              <p>Problemas, diagnósticos, orçamentos e etapas do reparo com acompanhamento claro.</p>
+              <span class="feature-link">Do início à entrega <span aria-hidden="true">↗</span></span>
+            </article>
+          </div>
+          <div class="col-md-4">
+            <article class="feature">
+              <span class="feature-icon feature-icon-amber" aria-hidden="true">03</span>
+              <h3>Estoque sob controle</h3>
+              <p>Disponibilidade, fornecedores e valores das peças sempre à mão para planejar o serviço.</p>
+              <span class="feature-link">Peças e componentes <span aria-hidden="true">↗</span></span>
+            </article>
           </div>
         </div>
       </div>
-    </main>
-    <script src="/js/acessibilidade.js"></script>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+      <a class="navbar-brand fw-bold text-decoration-none" href="/site"><span class="brand-mark" aria-hidden="true">A</span> AssistTech</a>
+      <span>Gestão de assistência técnica, do atendimento à entrega.</span>
+    </div>
+  </footer>
+  <script src="/js/acessibilidade.js"></script>
 </body>
 
 </html>
