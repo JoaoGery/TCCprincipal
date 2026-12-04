@@ -2038,3 +2038,322 @@ html[data-contrast="high"] body :focus-visible {
  @media (prefers-reduced-motion: reduce) {
    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
  }
+
+ /* Carry the landing-page identity into the authenticated workspace. */
+ .app-navbar {
+   min-height: 78px;
+   background: rgba(255, 255, 255, .97);
+   border-bottom-color: #d7e2f2;
+   box-shadow: 0 8px 26px rgba(20, 45, 98, .09);
+ }
+
+ .app-navbar .navbar-brand {
+   font-size: 1.16rem;
+ }
+
+ .app-navbar .nav-link {
+   position: relative;
+   padding: .62rem .85rem !important;
+ }
+
+ .app-navbar .nav-link.active {
+   color: #214bbd;
+   background: #eaf0ff;
+   box-shadow: none;
+ }
+
+ .app-navbar .nav-user {
+   color: #21408d;
+   background: linear-gradient(120deg, #f3f6ff, #eaf0ff);
+   border-color: #dce5f8;
+ }
+
+ .app-shell {
+   position: relative;
+   background-image:
+     radial-gradient(ellipse at 92% 8%, rgba(86, 135, 235, .09), transparent 25rem),
+     linear-gradient(rgba(67, 103, 176, .025) 1px, transparent 1px),
+     linear-gradient(90deg, rgba(67, 103, 176, .025) 1px, transparent 1px);
+   background-size: auto, 38px 38px, 38px 38px;
+ }
+
+ .app-shell > .container {
+   position: relative;
+ }
+
+ .app-shell > .container > .page-heading {
+   position: relative;
+   isolation: isolate;
+   overflow: hidden;
+   min-height: 145px;
+   padding: clamp(24px, 3.2vw, 38px);
+   align-items: center !important;
+   background:
+     radial-gradient(circle at 88% 8%, rgba(255, 255, 255, .2), transparent 13rem),
+     linear-gradient(118deg, #122b64 0%, #214bbd 58%, #3978e3 100%);
+   border: 1px solid rgba(255, 255, 255, .3);
+   border-radius: 21px;
+   box-shadow: 0 18px 42px rgba(30, 70, 160, .2);
+ }
+
+ .app-shell > .container > .page-heading::after {
+   position: absolute;
+   z-index: 0;
+   width: 250px;
+   height: 250px;
+   top: -128px;
+   right: -44px;
+   border: 1px solid rgba(255, 255, 255, .22);
+   border-radius: 50%;
+   box-shadow: 0 0 0 24px rgba(255, 255, 255, .045), 0 0 0 52px rgba(255, 255, 255, .035);
+   content: "";
+   pointer-events: none;
+ }
+
+ .app-shell > .container > .page-heading > * {
+   position: relative;
+   z-index: 1;
+ }
+
+ .app-shell > .container > .page-heading .page-eyebrow {
+   color: #c4d8ff;
+ }
+
+ .app-shell > .container > .page-heading .page-title {
+   color: #fff;
+   font-size: clamp(1.75rem, 3vw, 2.45rem);
+ }
+
+ .app-shell > .container > .page-heading .page-subtitle {
+   max-width: 720px;
+   margin-bottom: 0;
+   color: #dbe6ff;
+ }
+
+ .app-shell > .container > .page-heading .btn-primary {
+   color: #2046ad;
+   background: #fff;
+   border-color: #fff;
+   box-shadow: 0 8px 20px rgba(10, 25, 65, .2);
+ }
+
+ .app-shell > .container > .page-heading .btn-primary:hover {
+   color: #163887;
+   background: #eff4ff;
+   border-color: #eff4ff;
+ }
+
+ .app-shell > .container > .page-heading .btn-outline-primary,
+ .app-shell > .container > .page-heading .btn-outline-secondary {
+   color: #fff;
+   background: rgba(255, 255, 255, .1);
+   border-color: rgba(255, 255, 255, .48);
+   box-shadow: none;
+ }
+
+ .app-shell > .container > .page-heading .btn-outline-primary:hover,
+ .app-shell > .container > .page-heading .btn-outline-secondary:hover {
+   color: #173a8d;
+   background: #fff;
+   border-color: #fff;
+ }
+
+ .metric-card {
+   background:
+     radial-gradient(circle at 92% 100%, rgba(73, 118, 221, .09), transparent 6rem),
+     linear-gradient(145deg, #fff 60%, #f1f5ff);
+   box-shadow: 0 8px 22px rgba(25, 48, 96, .07);
+ }
+
+ .metric-card:nth-child(3n + 2) {
+   background:
+     radial-gradient(circle at 92% 100%, rgba(42, 159, 174, .1), transparent 6rem),
+     linear-gradient(145deg, #fff 60%, #f1fbfc);
+ }
+
+ .metric-card:nth-child(3n) {
+   background:
+     radial-gradient(circle at 92% 100%, rgba(219, 164, 64, .11), transparent 6rem),
+     linear-gradient(145deg, #fff 60%, #fffaf0);
+ }
+
+ .app-shell .metric-grid {
+   grid-template-columns: repeat(4, minmax(0, 1fr));
+ }
+
+ .metric-value.text-warning { color: #966408 !important; }
+ .metric-value.text-info { color: #0b718e !important; }
+ .metric-value.text-success { color: #0e7952 !important; }
+
+ .content-card {
+   border-color: #d9e3f1;
+   box-shadow: 0 9px 26px rgba(25, 48, 96, .07);
+ }
+
+ .content-card .card-header {
+   position: relative;
+   background:
+     linear-gradient(90deg, rgba(232, 239, 255, .8), rgba(255, 255, 255, .98) 46%),
+     #fff;
+   border-left: 4px solid #4276df;
+   border-bottom-color: #e0e8f4;
+ }
+
+ .filter-card {
+   background:
+     radial-gradient(ellipse at 98% 0, rgba(67, 112, 218, .12), transparent 17rem),
+     linear-gradient(120deg, #fff, #f7f9ff);
+   border-color: #d7e2f2;
+   box-shadow: 0 9px 24px rgba(25, 48, 96, .065);
+ }
+
+ .form-card {
+   border-color: #d9e3f1;
+   box-shadow: 0 12px 32px rgba(25, 48, 96, .085);
+ }
+
+ .os-form-section {
+   background:
+     radial-gradient(ellipse at 100% 0, rgba(75, 120, 224, .08), transparent 18rem),
+     linear-gradient(135deg, #f9fbff, #fff);
+   border-color: #dce6f4;
+   box-shadow: inset 0 1px rgba(255, 255, 255, .9);
+ }
+
+ .os-form-section h2,
+ .form-section-heading h2 {
+   color: #214bbd;
+ }
+
+ .app-shell .form-control,
+ .app-shell .form-select {
+   background-color: #fff;
+   border-color: #d3deef;
+ }
+
+ .app-shell .form-control:focus,
+ .app-shell .form-select:focus {
+   border-color: #5a83e0;
+   box-shadow: 0 0 0 4px rgba(45, 89, 217, .14);
+ }
+
+ .app-shell .btn-primary {
+   --bs-btn-bg: #2857d5;
+   --bs-btn-border-color: #2857d5;
+   --bs-btn-hover-bg: #1f43ad;
+   --bs-btn-hover-border-color: #1f43ad;
+ }
+
+ .app-shell .btn-outline-primary {
+   --bs-btn-color: #2857d5;
+   --bs-btn-border-color: #b7c8ee;
+ }
+
+ .action-card {
+   border-color: #dce5f2;
+   box-shadow: 0 8px 24px rgba(25, 48, 96, .07);
+ }
+
+ .action-card:nth-child(1) { border-top: 3px solid #6c91e9; }
+ .action-card:nth-child(2) { border-top: 3px solid #60b8c5; }
+ .action-card:nth-child(3) { border-top: 3px solid #e6b958; }
+
+ .app-footer {
+   background: rgba(255, 255, 255, .94);
+   border-top-color: #d8e2f0;
+ }
+
+ html[data-theme="dark"] .app-shell {
+   background-color: #111827;
+   background-image: radial-gradient(ellipse at 92% 8%, rgba(68, 105, 192, .12), transparent 25rem);
+ }
+
+ html[data-theme="dark"] .app-shell > .container > .page-heading {
+   background:
+     radial-gradient(circle at 88% 8%, rgba(255, 255, 255, .17), transparent 13rem),
+     linear-gradient(118deg, #10275c 0%, #1c429f 58%, #285cba 100%);
+   border-color: rgba(180, 203, 255, .22);
+ }
+
+ html[data-theme="dark"] .app-shell > .container > .page-heading .page-title,
+ html[data-theme="dark"] .app-shell > .container > .page-heading .page-subtitle {
+   color: #fff;
+ }
+
+ html[data-theme="dark"] .app-shell > .container > .page-heading .page-eyebrow {
+   color: #c4d8ff;
+ }
+
+ html[data-theme="dark"] .metric-card:nth-child(3n + 2),
+ html[data-theme="dark"] .metric-card:nth-child(3n),
+ html[data-theme="dark"] .metric-card {
+   background: #1f2937;
+   border-color: #374151;
+ }
+
+ html[data-theme="dark"] .metric-value.text-warning { color: #ffd166 !important; }
+ html[data-theme="dark"] .metric-value.text-info { color: #67d5f1 !important; }
+ html[data-theme="dark"] .metric-value.text-success { color: #65d6a5 !important; }
+
+ html[data-theme="dark"] .content-card .card-header {
+   background: linear-gradient(90deg, #263757, #1f2937 72%);
+   border-left-color: #6e91ed;
+   border-bottom-color: #374151;
+ }
+
+ html[data-theme="dark"] .filter-card,
+ html[data-theme="dark"] .os-form-section {
+   background: #1f2937;
+   border-color: #374151;
+ }
+
+ html[data-theme="dark"] .app-shell .form-control,
+ html[data-theme="dark"] .app-shell .form-select {
+   background-color: #182230;
+   border-color: #4b586d;
+ }
+
+ @media (max-width: 767.98px) {
+   .app-shell > .container > .page-heading {
+     min-height: 0;
+     padding: 25px 22px;
+     align-items: flex-start !important;
+     border-radius: 17px;
+   }
+
+   .app-shell > .container > .page-heading .page-actions {
+     width: 100%;
+   }
+
+   .app-shell > .container > .page-heading .page-actions .btn {
+     flex: 1 1 auto;
+   }
+ }
+
+ @media (max-width: 991.98px) {
+   .app-shell .metric-grid {
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+ }
+
+ @media print {
+   .app-shell > .container > .page-heading {
+     min-height: 0;
+     padding: 0;
+     color: #111;
+     background: #fff;
+     border: 0;
+     border-radius: 0;
+     box-shadow: none;
+   }
+
+   .app-shell > .container > .page-heading::after {
+     display: none;
+   }
+
+   .app-shell > .container > .page-heading .page-eyebrow,
+   .app-shell > .container > .page-heading .page-title,
+   .app-shell > .container > .page-heading .page-subtitle {
+     color: #111;
+   }
+ }
